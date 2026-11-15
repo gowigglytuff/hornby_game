@@ -115,8 +115,16 @@ class MenuGhost(object):
         pass
 
     def reset_elements(self):
+        self.reset_cursor()
+        self.reset_text_boxes()
+
+    def reset_cursor(self):
         self.cursor_at[0] = 0
         self.cursor_at[1] = 0
+
+    def reset_text_boxes(self):
+        for text_box in self.text_entry_boxes.keys():
+            self.text_entry_boxes[text_box].clear_all_text()
 
     def set_master_menu(self, master_menu):
         self.master_menu = master_menu
@@ -435,7 +443,7 @@ class SuppliesInventoryMenuGhost(InventoryMenuGhost):
         super().__init__(gc)
         self.menu_header = None
         self.menu_item_list = []
-        self.menu_header = "<   ITEMS   >"
+        self.menu_header = "<  SUPPLIES  >"
         self.menu_images_list = []
         self.cursor = "-"
         self.shifts = 0
@@ -686,7 +694,7 @@ class KeyInventoryMenuGhost(InventoryMenuGhost):
         super().__init__(gc)
         self.menu_header = None
         self.menu_item_list = []
-        self.menu_header = "< KEY ITEMS >"
+        self.menu_header = "<  KEYITEMS  >"
         self.menu_images_list = []
         self.cursor = "-"
         self.shifts = 0
@@ -735,7 +743,7 @@ class TreasureInventoryMenuGhost(InventoryMenuGhost):
         super().__init__(gc)
         self.menu_header = None
         self.menu_item_list = []
-        self.menu_header = "< TREASURES >"
+        self.menu_header = "<  TREASURE  >"
         self.menu_images_list = []
         self.cursor = "-"
         self.shifts = 0
@@ -1619,6 +1627,7 @@ class NumberSelectionMenuGhost(MenuGhost):
         self.max_number = 1
         self.min_number = 0
         self.current_number = 0
+        self.arrow_list = ["<", ">"]
 
     def reset_elements(self):
         self.max_number = 1
@@ -1655,25 +1664,24 @@ class NumberSelectionMenuGhost(MenuGhost):
         self.gc.gs.ms.get_menu_ghost(self.master_menu).do_option(chosen_number)
 
     def generate_menu_information_package(self):
-        source = self.get_menu_items_to_display().copy()
-        cursor_at = self.cursor_at
-        cursor_image = self.cursor
-
-        final_text = Mundane.number_to_string_leading_zeros(self.current_number, 4)
 
         if self.current_number > self.min_number:
-            final_text = "< " + final_text
+            left_arrow_pass = ComponentPass(self.arrow_list[0], None)
         else:
-            final_text = "  " + final_text
+            left_arrow_pass = ComponentPass(" ", None)
 
         if self.current_number < self.max_number:
-            final_text = final_text + " >"
+            right_arrow_pass = ComponentPass(self.arrow_list[1], None)
+        else:
+            right_arrow_pass = ComponentPass(" ", None)
 
-        text_display_list = [final_text]
+        final_text = Mundane.number_to_string_leading_zeros(self.current_number, 4)
+        number_pass = ComponentPass(final_text, None)
 
-        menu_specific = {"number_to_display": text_display_list}
+        menu_specific = {"number_passes": [number_pass],
+                         "arrow_passes": [left_arrow_pass, right_arrow_pass]}
 
-        menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        menu_information = MenuInformation(self.menu_header, None, None, None, menu_specific)
         return menu_information
 
 
@@ -1693,26 +1701,20 @@ class TextInputMenuGhost(MenuGhost):
         self.text_entry_boxes = {"input_box_1": TextEntryBoxGhost(self.gc, "input_box_1")}
         self.setup_buttons_list()
 
+    def prepare_menu_for_display(self, details):
+        self.current_text = ""
+        self.menu_item_list = self.current_text
+
     def once_set_actions(self):
         self.gc.menu_controller.set_current_text_entry_box("input_box_1")
 
     def unset_text_entry_box_followup(self):
         self.choose_option()
 
-    def reset_elements(self):
-        self.current_text = ""
-
-    def prepare_menu_for_display(self, details):
-        self.current_text = ""
-        self.menu_item_list = self.current_text
-
     def do_option(self, choice=None):
         chosen_word = self.text_entry_boxes["input_box_1"].current_text
-        if len(chosen_word) <= 2:
-            print("that's not long enough!")
-        else:
-            self.gc.menu_controller.exit_menu(self.BASE)
-            self.gc.gs.ms.get_menu_ghost(self.master_menu).do_option(chosen_word)
+        self.gc.menu_controller.exit_menu(self.BASE)
+        self.gc.gs.ms.get_menu_ghost(self.master_menu).do_option(chosen_word)
 
     def generate_menu_information_package(self):
         text_boxes_list = []

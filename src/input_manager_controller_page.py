@@ -721,7 +721,6 @@ class ScreenLayout(object):
             selected_menu_avatar = self.gc.gs.gv.get_menu_avatar(selected_menu + "_avatar")
             button_name = self.check_menu_for_button(selected_menu_avatar, mouse_x - menu_start_x, mouse_y - menu_start_y)
             if button_name:
-                print(button_name)
                 self.gc.menu_controller.push_menu_button(button_name, selected_menu_ghost)
 
             # selected_menu_ghost.cursor_left()

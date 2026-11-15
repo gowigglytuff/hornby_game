@@ -94,6 +94,10 @@ class BaseMenuAvatar(object):
         offset_x = (self.spritesheet_width - component_width)/2
         return offset_x
 
+    def get_offset_to_center_y(self, component_height):
+        offset_y = (self.spritesheet_height - component_height)/2
+        return offset_y
+
     def add_button_to_list(self, button_avatar):
         self.button_list.append(button_avatar)
 
@@ -272,7 +276,7 @@ class ListMenuAvatar(BaseMenuAvatar):
     def __init__(self, gc, name):
         super().__init__(gc, name)
 
-        self.menu_display_details = {"default_width": 25, "default_height": 53, "align_x": "right", "align_y": "center", "coordinates": [0, 0]}
+        self.menu_display_details = {"default_width": 30, "default_height": 53, "align_x": "right", "align_y": "center", "coordinates": [0, 0]}
         self.fill_out_menu_info()
 
     def get_menu_text_drawing_instructions(self, menu_info):
@@ -821,21 +825,29 @@ class NumberSelectionMenuAvatar(SubMenuAvatar):
 
         self.menu_display_details = {"default_width": 20, "default_height": 10, "align_x": "right", "align_y": "center", "coordinates": [0, 0]}
         self.offset_x = 0
+        self.offset_y = 0
         self.fill_out_menu_info()
+        self.cage_group_dict = {"number_group": ComponentCageGroup(self.gc, self, "number_group", 1, 40, 0, 1, 10, 0, "center", "center", [], "left"),
+                                "arrow_group": ComponentCageGroup(self.gc, self, "arrow_group", 2, 10, 50, 1, 10, 0, "center", "center", [], "left")}
 
     def get_menu_text_drawing_instructions(self, menu_info):
         menu_info = menu_info
-        text_display_list = menu_info.text_display_list
-        number_to_show = text_display_list[0]
 
         final_menu_text = []
-
-        centered_text = Mundane.center_text_x(self.overlay_body_x, 0, number_to_show)
-        final_menu_text.append(TextDisplay(number_to_show, 10, 20))
+        for item in menu_info.menu_specific_details_dict.keys():
+            completed_group = self.take_passes_and_assign_to_group(menu_info, item)
+            final_menu_text = final_menu_text + completed_group
 
         self.final_menu_text = final_menu_text
 
         return final_menu_text
+
+    def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
+        image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
+        image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
+        self.process_text_pass_list(image_pass, image_pass_related_group_name)
+        complete_group = self.return_cage_group_images(image_pass_related_group_name)
+        return complete_group
 
     def update_for_display(self, information_from_ghost, master_menu_display_details):
         spritesheet_width = self.menu_display_details["default_width"] * GameSettings.MENUSEGMENTSIZE
@@ -1116,7 +1128,7 @@ class ComponentCageGroup(object):
         self.column_count = column_count
         self.cage_list = self.create_cage_grid()
         self.set_total_group_height_width()
-        self.starting_y = starting_y
+        self.starting_y = self.set_starting_y(starting_y)
         self.align_in_cage = align_in_cage
         self.starting_x = self.set_starting_x(starting_x)
 
@@ -1131,6 +1143,18 @@ class ComponentCageGroup(object):
             starting_x_loc = starting_x
             self.starting_x_type = "number"
         return starting_x_loc
+
+    def set_starting_y(self, starting_y):
+        if starting_y == "center":
+            starting_y_loc = self.menu.get_offset_to_center_y(self.total_height)
+        elif starting_y == "top":
+            starting_y_loc = self.menu.offset_y
+        elif starting_y == "bottom":
+            starting_y_loc = self.menu.overaly_y - self.total_height - self.menu.offset_y
+        else:
+            starting_y_loc = starting_y
+            self.starting_y_type = "number"
+        return starting_y_loc
 
     def set_total_group_height_width(self):
         self.total_width = (self.column_count * self.column_size) + ((self.column_count - 1) * self.column_spacing)

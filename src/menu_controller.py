@@ -207,6 +207,7 @@ class BuilderMenuController(MenuController):
         else:
             pass
 
+
 class InGameMenuController(MenuController):
     def __init__(self, controller):
         super().__init__(controller)
@@ -272,8 +273,11 @@ class InGameMenuController(MenuController):
         if not inventory_menu_object.action_doing:
             if sub_menu_selection == "Use":
                 inventory_menu_object.action_doing = "Use"
-                self.post_notice("Use how many " + chosen_item.name + "(s)?")
-                self.controller.menu_controller.set_menu(NumberSelectionMenuGhost.BASE, {"master_menu": inventory_menu_object.BASE, "max_number": self.controller.inventory_manager.get_quantity_of_item(chosen_item.name), "min_number": 1})
+                if self.controller.inventory_manager.get_quantity_of_item(chosen_item.name) == 1:
+                    inventory_menu_object.do_option(1)
+                else:
+                    self.post_notice("Use how many " + chosen_item.name + "(s)?")
+                    self.controller.menu_controller.set_menu(NumberSelectionMenuGhost.BASE, {"master_menu": inventory_menu_object.BASE, "max_number": self.controller.inventory_manager.get_quantity_of_item(chosen_item.name), "min_number": 1})
 
             elif sub_menu_selection == "Toss":
                 inventory_menu_object.action_doing = "Toss"
@@ -436,13 +440,19 @@ class TextBoxController(object):
         self.controller = gc
 
     def key_letter_pressed(self, letter):
-        current_text_box = self.menu_controller.get_current_text_box()
-        current_text_box.add_letter(letter)
-        self.menu_controller.update_current_menu_text_and_images()
+        if self.check_if_at_letter_limit():
+            pass
+        else:
+            current_text_box = self.menu_controller.get_current_text_box()
+            current_text_box.add_letter(letter)
+            self.menu_controller.update_current_menu_text_and_images()
 
     def key_return_pressed(self):
-        self.menu_controller.unset_current_text_entry_box()
-        self.menu_controller.update_current_menu_text_and_images()
+        if self.check_if_text_long_enough():
+            self.menu_controller.unset_current_text_entry_box()
+            self.menu_controller.update_current_menu_text_and_images()
+        else:
+            pass
 
     def key_backspace_pressed(self):
         current_text_box = self.menu_controller.get_current_text_box()
@@ -457,3 +467,22 @@ class TextBoxController(object):
 
         self.menu_controller.unset_current_text_entry_box()
         self.menu_controller.update_menu_text_and_images(current_menu_ghost)
+
+    def check_if_at_letter_limit(self):
+        current_text_box = self.menu_controller.get_current_text_box()
+        if len(current_text_box.current_text) < current_text_box.length_limit:
+            limit_reached = False
+            print("You can't fit anymore letters!")
+        else:
+            limit_reached = True
+        return limit_reached
+
+    def check_if_text_long_enough(self):
+        current_text_box = self.menu_controller.get_current_text_box()
+        chosen_word = current_text_box.current_text
+        if len(chosen_word) <= 2:
+            long_enough = False
+            print("that's not long enough!")
+        else:
+            long_enough = True
+        return long_enough
