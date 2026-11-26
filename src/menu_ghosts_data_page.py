@@ -44,6 +44,7 @@ class MenuGhost(object):
         self.cursor_at = [0, 0]
         self.name = self.NAME
         self.button_list = {}
+        self.menu_information = None
 
     def once_set_actions(self):
         pass
@@ -82,7 +83,11 @@ class MenuGhost(object):
                         "cursor_at": cursor_at}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
+
+    def get_menu_information(self):
+        return copy.copy(self.menu_information)
 
     def generate_image_display(self):
         image_display_list = {}
@@ -186,6 +191,7 @@ class StatMenuGhost(MenuGhost):
                         "cursor_at": cursor_at}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
 
@@ -291,6 +297,7 @@ class DeveloperMenuGhost(MenuGhost):
                         "cursor_at": cursor_at}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
 
@@ -464,6 +471,7 @@ class SuppliesInventoryMenuGhost(InventoryMenuGhost):
                         "cursor_at": cursor_at}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
     def get_menu_items_to_display(self):
@@ -618,6 +626,7 @@ class AcquireMenuGhost(MenuGhost): #TODO: Work on this
                          "cursor_at": cursor_at}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
     def do_option(self, choice):
@@ -861,6 +870,7 @@ class ConversationOptionsMenuGhost(MenuGhost):
                          "actor_type": self.actor_type}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
     def do_option(self):
@@ -964,6 +974,7 @@ class SellerOptionsMenuGhost(MenuGhost):
                          "actor_type": self.actor_type}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
     def do_option(self):
@@ -1039,6 +1050,7 @@ class SellerMenuGhost(MenuGhost):
                         "cursor_at": cursor_at}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
     def get_menu_items_to_display(self):
@@ -1122,6 +1134,7 @@ class SellItemMenuGhost(SuppliesInventoryMenuGhost):
                         "cursor_at": cursor_at}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
     def get_menu_items_to_display(self):
@@ -1198,6 +1211,7 @@ class ChatMenuGhost(MenuGhost):
                          "actor_type": self.actor_type}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
     def do_option(self):
@@ -1285,6 +1299,7 @@ class OutfitMenuGhost(MenuGhost):
                          "item_image": image_choice}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
     def do_option(self):
@@ -1424,6 +1439,7 @@ class GalleryMenuGhost(MenuGhost):
                          "item_image": image_choice}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
     def do_option(self):
@@ -1504,6 +1520,7 @@ class MapMenuGhost(MenuGhost):
         menu_specific = {"image_passes": image_pass_list}
 
         menu_information = MenuInformation(self.menu_header, None, None, None, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
     def do_option(self):
@@ -1542,6 +1559,7 @@ class PictureMenuGhost(MenuGhost):
         menu_specific = {"image_passes": image_pass_list}
 
         menu_information = MenuInformation(self.menu_header, None, None, None, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
     def do_option(self):
@@ -1682,6 +1700,7 @@ class NumberSelectionMenuGhost(MenuGhost):
                          "arrow_passes": [left_arrow_pass, right_arrow_pass]}
 
         menu_information = MenuInformation(self.menu_header, None, None, None, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
 
@@ -1726,6 +1745,7 @@ class TextInputMenuGhost(MenuGhost):
         menu_specific = {"textbox_passes": text_boxes_list}
 
         menu_information = MenuInformation(self.menu_header, None, None, None, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
     def setup_buttons_list(self):
@@ -1896,6 +1916,7 @@ class GuideMenuGhost(MenuGhost):
 
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
     def do_option(self):
@@ -1962,6 +1983,7 @@ class SceneDialogueMenuGhost(MenuGhost):
                          "actor_type": self.actor_type}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
     def do_option(self):
@@ -2206,6 +2228,7 @@ class CharacterAssemblyMenuGhost(MenuGhost):
                          "header_passes": header}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
     def setup_buttons_list(self):
@@ -2914,6 +2937,7 @@ class BuilderFunctionsMenuGhost(MenuGhost):
         menu_specific = {"text_list_passes": text_list_passes}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
 
@@ -2973,6 +2997,7 @@ class CharacterSpritesheetViewMenuGhost(MenuGhost):
                          "arrows_pass": [left_arrow, right_arrow]}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
         return menu_information
 
     def do_option(self):

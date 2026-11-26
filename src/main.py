@@ -1,3 +1,6 @@
+import cProfile
+import pstats
+
 from game_controller import Game
 from load import init_game
 import pygame
@@ -12,8 +15,10 @@ def main():
 
 
 def run_game_loop():
-
+    profiler = cProfile.Profile()
+    profiler.enable()
     while g.game_running:
+
         if g.delay:
             pass
 
@@ -32,7 +37,12 @@ def run_game_loop():
             pygame.display.flip()
             g.game_controller.update_view()
             g.game_view.tick()
+    profiler.disable()
+    stats = pstats.Stats(profiler).sort_stats('cumtime')
+    stats.print_stats(15)
 
 
 if __name__ == "__main__":
+
     main()
+

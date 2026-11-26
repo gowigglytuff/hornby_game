@@ -66,6 +66,7 @@ class GameView(object):
         self.animation_manager = AnimationManager(self)
         self.clock = pygame.time.Clock()
         self.resolution = GameSettings.RESOLUTION
+        self.screen_rect = pygame.Rect(0, 0, self.resolution[0], self.resolution[1])
         self.FPS = GameSettings.FPS
         self.view_window = ViewWindow(self, GameSettings.RESOLUTION[0], GameSettings.RESOLUTION[1], 400, 400)
         self.show_view_window = False
@@ -172,7 +173,7 @@ class GameView(object):
         camera_y = -self.camera[1] + self.base_locator_y * GameSettings.TILESIZE
         feature_loc_x = camera_x + (feature_avatar.image_x - 1) * self.square_size[0] + feature_avatar.image_offset_x
         feature_loc_y = camera_y + (feature_avatar.image_y - 1) * self.square_size[1] - feature_avatar.image_offset_y
-        self.screen.blit(feature_avatar.spritesheet.get_image(feature_avatar.current_image_x, feature_avatar.current_image_y), (feature_loc_x, feature_loc_y))
+        self.screen.blit(feature_avatar.current_image_selected, (feature_loc_x, feature_loc_y))
 
         if feature_avatar.feature_type == Types.ACTOR:
             if feature_avatar.showing_bubble:
@@ -188,7 +189,7 @@ class GameView(object):
                 self.screen.blit(bubble_results[3], [bubble_results[4], bubble_results[5]])
 
     def draw_bg(self, current_room):
-        pygame.draw.rect(self.screen, (0, 0, 0), pygame.Rect(0, 0, self.resolution[0], self.resolution[1]))
+        pygame.draw.rect(self.screen, (0, 0, 0), self.screen_rect)
         camera_x = -self.camera[0] + self.base_locator_x * GameSettings.TILESIZE
         camera_y = -self.camera[1] + self.base_locator_y * GameSettings.TILESIZE
         room = self.game_data.room_data_list[current_room]
@@ -284,7 +285,7 @@ class GameView(object):
 
         for item in final_menu_text:
             if type(item.text) is str:
-                my_font = pygame.font.Font(self.font_file, GameSettings.FONT_SIZE)
+                my_font = self.font_medium
                 item_text = my_font.render(item.text, True, (0, 0, 0))
                 final_image.blit(item_text, [item.x, item.y])
             else:
@@ -589,6 +590,7 @@ class AnimationManager(object):
             animator.current_image_x = animation_result[2]
         if animation_result[3] is not None:
             animator.current_image_y = animation_result[3]
+        animator.set_currently_selected_image()
         self.gv.camera[0] += animation_result[0]
         self.gv.camera[1] += animation_result[1]
         player_avatar = self.gv.get_player_avatar()
@@ -606,6 +608,7 @@ class AnimationManager(object):
             animator.current_image_x = animation_result[2]
         if animation_result[3] is not None:
             animator.current_image_y = animation_result[3]
+        animator.set_currently_selected_image()
         animator.move_avatar(animation_result[0], animation_result[1])
         complete = animation_result[4]
         if complete:

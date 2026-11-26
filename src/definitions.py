@@ -39,7 +39,7 @@ class GameSettings(object):
     MENUSEGMENTSIZE = 5
     MENUEDGE = 50
     UNIQUEID = 1
-    FPS = 62
+    FPS = 60
 
     FONT_SIZE = 10
     FONT_FILE = "assets/fonts/PressStart.ttf"

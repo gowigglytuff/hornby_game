@@ -90,6 +90,7 @@ class FeatureAvatar(object):
         self.character_frame_y = 36
         self.current_image_x = 0
         self.current_image_y = 0
+        self.current_image_selected = None
         self.image_x = image_x
         self.image_y = image_y
         self.image_offset_y = self.character_frame_y - GameSettings.TILESIZE*3/4 - (base_size_y * GameSettings.TILESIZE - GameSettings.TILESIZE)
@@ -98,6 +99,9 @@ class FeatureAvatar(object):
         self.animation_frame = 0
         self.currently_animating = False
         self.current_animation = None
+
+    def set_currently_selected_image(self):
+        self.current_image_selected = self.spritesheet.get_image(self.current_image_x, self.current_image_y)
 
     def face_feature(self, direction):
         y_img = Mundane.direction_feedback(direction, 3, 2, 1, 0)
@@ -110,6 +114,7 @@ class FeatureAvatar(object):
     def update_avatar_image(self, image_x, image_y):
         self.current_image_x = image_x
         self.current_image_y = image_y
+        self.set_currently_selected_image()
 
     def move_avatar(self, x_change, y_change):
         self.image_x += x_change/GameSettings.TILESIZE
@@ -131,6 +136,7 @@ class FeatureAvatar(object):
 
     def run_setup(self, base_size_x, base_size_y, spritesheet_file_name):
         self.spritesheet = Spritesheet(self.species + "_base_spritesheet", "assets/spritesheets/feature_spritesheets/" + spritesheet_file_name +"/" + self.species + "_spritesheet.png", self.character_frame_x, self.character_frame_y)
+        self.set_currently_selected_image()
         # self.image_offset_y = self.character_frame_y - GameSettings.TILESIZE*3/4 - (base_size_y * GameSettings.TILESIZE - GameSettings.TILESIZE)
         basic_y_offset = GameSettings.TILESIZE - GameSettings.TILESIZE*2/4 + GameSettings.TILESIZE*1/4
         self.image_offset_y = basic_y_offset + ((base_size_y - 1) * GameSettings.TILESIZE)
@@ -317,6 +323,7 @@ class DecoAvatar(object):
         self.drawing_priority = 1
         self.character_frame_x = 32
         self.character_frame_y = 48
+        self.current_image_selected = None
         self.spritesheet = Spritesheet(self.species + "_base_spritesheet", "assets/spritesheets/deco_spritesheets/Grass_spritesheet.png", 32, 48)
         self.current_image_x = 0
         self.current_image_y = 0
@@ -332,8 +339,12 @@ class DecoAvatar(object):
         self.current_animation = None
         self.run_setup(base_size_x, base_size_y)
 
+    def set_currently_selected_image(self):
+        self.current_image_selected = self.spritesheet.get_image(self.current_image_x, self.current_image_y)
+
     def run_setup(self, base_size_x, base_size_y):
         self.spritesheet = Spritesheet(self.species + "_base_spritesheet", "assets/spritesheets/deco_spritesheets/" + self.species + "_spritesheet.png", self.character_frame_x, self.character_frame_y)
+        self.set_currently_selected_image()
         basic_y_offset = GameSettings.TILESIZE - GameSettings.TILESIZE*2/4
         self.image_offset_y = basic_y_offset + ((base_size_y - 1) * GameSettings.TILESIZE)
         self.image_offset_x = (base_size_x*GameSettings.TILESIZE - self.character_frame_x)/2

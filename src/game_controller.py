@@ -301,7 +301,7 @@ class Controller(object):
         for menu in (self.gs.ms.static_menus + self.gs.ms.visible_menus):
             ghost = self.gs.ms.menu_ghost_data_list[menu + "_ghost"]
             avatar_display_details = self.game_view.menu_avatar_data_list[menu + "_avatar"].menu_display_details
-            self.game_view.draw_special_menu(menu, ghost.generate_menu_information_package(), avatar_display_details["coordinates"][0], avatar_display_details["coordinates"][1])
+            self.game_view.draw_special_menu(menu, ghost.get_menu_information(), avatar_display_details["coordinates"][0], avatar_display_details["coordinates"][1])
 
     def clear_key_down_cue(self):
         self.key_down_queue = []
@@ -906,6 +906,7 @@ class GameController(Controller):
                 self.game_view.animation_manager.add_to_anim_in_progress(prop_talking_to_ghost.unique_name)
             else:
                 prop_talking_to_avatar.current_image_x = 0
+                prop_talking_to_avatar.set_currently_selected_image()
 
 
     def snap_photo(self):
