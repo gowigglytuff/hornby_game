@@ -362,60 +362,81 @@ class ChattingMenuAvatar(BaseMenuAvatar):
 
         self.menu_display_details = {"default_width": 70, "default_height": 25, "align_x": "center", "align_y": "3/4", "coordinates": [0, 0]}
         self.fill_out_menu_info()
+        self.cage_group_dict = {"words_group": ComponentCageGroup(self.gc, self, "name_group", 1, 200, 0, 4, 20, 5, 130, 20, [], "left")}
 
     def get_menu_text_drawing_instructions(self, menu_info):
         menu_info = menu_info
-        header = menu_info.header
-        text_display_list = menu_info.text_display_list
-        cursor_image = menu_info.cursor_image
-        cursor_at = menu_info.cursor_at
-        speaker_name = menu_info.menu_specific_details_dict["speaker_name"]
-        friendship_level = menu_info.menu_specific_details_dict["friendship_level"]
-        actor_type = menu_info.menu_specific_details_dict["actor_type"]
 
         final_menu_text = []
-
-        if header:
-            self.add_header_spaces(header)
-            final_menu_text.append(TextDisplay(header, self.offset_x, self.offset_y))
-
-        if cursor_image:
-            cursor_loc = self.get_cursor_at(cursor_at)
-            final_menu_text.append(TextDisplay(cursor_image, cursor_loc[0], cursor_loc[1]))
-
-        currently_visible_items = self.return_currently_displayed(text_display_list, cursor_at)
-
-        for position_y in range(len(currently_visible_items)):
-            loc_x = self.menu_spread_x + self.offset_x
-            loc_y = ((position_y + 1) * self.menu_spread_y) + self.offset_y + self.header_spacing
-            item = currently_visible_items[position_y]
-            final_menu_text.append(TextDisplay(item, loc_x, loc_y))
-
-        # name and Friendship
-        text = speaker_name
-
-        if actor_type == Types.FRIEND:
-            text = speaker_name + " [" + str(friendship_level) + "]"
-
-        loc_x = self.menu_spread_x + self.offset_x
-        loc_y = self.offset_y
-        text = TextDisplay(text, loc_x, loc_y)
-        final_menu_text.append(text)
+        for item in menu_info.menu_specific_details_dict.keys():
+            completed_group = self.take_passes_and_assign_to_group(menu_info, item)
+            final_menu_text = final_menu_text + completed_group
 
         self.final_menu_text = final_menu_text
+
         return final_menu_text
 
+    def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
+        image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
+        image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
+        print(image_pass)
+        self.process_text_pass_list(image_pass, image_pass_related_group_name)
+        complete_group = self.return_cage_group_images(image_pass_related_group_name)
+        return complete_group
+
+    # def get_menu_text_drawing_instructions(self, menu_info):
+    #     menu_info = menu_info
+    #     header = menu_info.header
+    #     text_display_list = menu_info.text_display_list
+    #     cursor_image = menu_info.cursor_image
+    #     cursor_at = menu_info.cursor_at
+    #     speaker_name = menu_info.menu_specific_details_dict["speaker_name"]
+    #     friendship_level = menu_info.menu_specific_details_dict["friendship_level"]
+    #     actor_type = menu_info.menu_specific_details_dict["actor_type"]
+    #
+    #     final_menu_text = []
+    #
+    #     if header:
+    #         self.add_header_spaces(header)
+    #         final_menu_text.append(TextDisplay(header, self.offset_x, self.offset_y))
+    #
+    #     if cursor_image:
+    #         cursor_loc = self.get_cursor_at(cursor_at)
+    #         final_menu_text.append(TextDisplay(cursor_image, cursor_loc[0], cursor_loc[1]))
+    #
+    #     currently_visible_items = self.return_currently_displayed(text_display_list, cursor_at)
+    #
+    #     for position_y in range(len(currently_visible_items)):
+    #         loc_x = self.menu_spread_x + self.offset_x
+    #         loc_y = ((position_y + 1) * self.menu_spread_y) + self.offset_y + self.header_spacing
+    #         item = currently_visible_items[position_y]
+    #         final_menu_text.append(TextDisplay(item, loc_x, loc_y))
+    #
+    #     # name and Friendship
+    #     text = speaker_name
+    #
+    #     if actor_type == Types.FRIEND:
+    #         text = speaker_name + " [" + str(friendship_level) + "]"
+    #
+    #     loc_x = self.menu_spread_x + self.offset_x
+    #     loc_y = self.offset_y
+    #     text = TextDisplay(text, loc_x, loc_y)
+    #     final_menu_text.append(text)
+    #
+    #     self.final_menu_text = final_menu_text
+    #     return final_menu_text
+
     def get_menu_image_drawing_instructions(self, menu_info):
-        face = menu_info.menu_specific_details_dict["face_image"]
-
+        # face = menu_info.menu_specific_details_dict["face_image"]
+        #
         final_menu_images = []
-
-        loc_x = self.image_offset_x
-        loc_y = self.image_offset_y
-        image = ImageDisplay(face, loc_x, loc_y)
-        final_menu_images.append(image)
-
-        self.final_menu_images = final_menu_images
+        #
+        # loc_x = self.image_offset_x
+        # loc_y = self.image_offset_y
+        # image = ImageDisplay(face, loc_x, loc_y)
+        # final_menu_images.append(image)
+        #
+        # self.final_menu_images = final_menu_images
         return final_menu_images
 
 

@@ -965,17 +965,35 @@ class SellerOptionsMenuGhost(MenuGhost):
         cursor_image = self.cursor
         text_display_list = []
 
-        for item in range(len(source)):
-            text_display_list.append(source[item])
+        words_pass_list = [ComponentPass(self.talking_to, None)]
 
-        menu_specific = {"friendship_level": self.friendship,
-                         "face_image": self.face_image,
-                         "speaker_name": self.talking_to,
-                         "actor_type": self.actor_type}
+        for item in source:
+            passer = ComponentPass(item, None)
+            words_pass_list.append(passer)
+
+        menu_specific = {"words_passes": words_pass_list}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
         self.menu_information = menu_information
         return menu_information
+
+    # def generate_menu_information_package(self):
+    #     source = self.get_menu_items_to_display().copy()
+    #     cursor_at = self.cursor_at
+    #     cursor_image = self.cursor
+    #     text_display_list = []
+    #
+    #     for item in range(len(source)):
+    #         text_display_list.append(source[item])
+    #
+    #     menu_specific = {"friendship_level": self.friendship,
+    #                      "face_image": self.face_image,
+    #                      "speaker_name": self.talking_to,
+    #                      "actor_type": self.actor_type}
+    #
+    #     menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+    #     self.menu_information = menu_information
+    #     return menu_information
 
     def do_option(self):
         menu_selection = self.get_current_menu_item()
@@ -1202,13 +1220,14 @@ class ChatMenuGhost(MenuGhost):
         cursor_image = self.cursor
         text_display_list = []
 
-        for item in range(len(source)):
-            text_display_list.append(source[item])
 
-        menu_specific = {"friendship_level": self.friendship,
-                         "face_image": self.face_image,
-                         "speaker_name": self.talking_to,
-                         "actor_type": self.actor_type}
+        words_pass_list = [ComponentPass(self.talking_to, None)]
+
+        for item in source:
+            passer = ComponentPass(item, None)
+            words_pass_list.append(passer)
+
+        menu_specific = {"words_passes": words_pass_list}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
         self.menu_information = menu_information
@@ -1229,8 +1248,13 @@ class ChatMenuGhost(MenuGhost):
                 self.menu_item_list.append(self.current_phrase.pop(0))
 
         elif (len(self.current_phrase) <= 2) and (len(self.current_phrase) > 0):
-            for line in range(len(self.current_phrase)):
+            remaining_phrases = len(self.current_phrase)
+            for line in range(remaining_phrases):
+                print(line)
                 self.menu_item_list.append(self.current_phrase.pop(0))
+            for line in range(3 - remaining_phrases):
+                print("line add")
+                self.menu_item_list.append("")
 
         elif len(self.current_phrase) == 0:
             menu_selection = None
