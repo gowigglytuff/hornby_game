@@ -96,7 +96,7 @@ def install_all_data(gc, bc, gs):
         load1 = True
         load2 = True
         load3 = True
-        load4 = False
+        load4 = True
         # gs.gd.add_room_data("Test_Room", (Consolidated("Test_Room", 20, 20, 1, 1)))
         gs.gd.add_room_data("Staging_Area", (SpecialRoom("Staging_Area", 7, 9, 1, 1)))
 
@@ -118,7 +118,7 @@ def install_all_data(gc, bc, gs):
                 gs.gd.add_room_data("Pasture", (SpecialRoom("Pasture", 30, 45, 1, 1)))
                 gs.gd.add_room_data("Farmland", (SpecialRoom("Farmland", 50, 50, 1, 1)))
                 gs.gd.add_room_data("Beach", (SpecialRoom("Beach", 50, 50, 1, 1)))
-                gs.gd.add_room_data("Cityblock", (SpecialRoom("Cityblock", 50, 25, 1, 1)))
+                gs.gd.add_room_data("Cityblock", (SpecialRoom("Cityblock", 50, 40, 1, 1)))
 
             if load4:
                 gs.gd.add_room_data("Laboratory", (SpecialRoom("Laboratory", 20, 20, 1, 1)))
@@ -212,7 +212,7 @@ def install_all_data(gc, bc, gs):
             gc.position_manager.add_door("Ladder", "Staging_Area", "Mountain", 6, 9, 21, 42)
             gc.position_manager.add_door("Ladder", "Staging_Area", "Mountain", 7, 9, 12, 23)
             gc.position_manager.add_door("Ladder", "Staging_Area", "Island", 7, 6, 17, 11)
-            gc.position_manager.add_door("Ladder", "Staging_Area", "Cityblock", 1, 5, 1, 4)
+            gc.position_manager.add_door("Ladder", "Staging_Area", "Cityblock", 1, 5, 1, 25)
 
             gc.position_manager.add_door("Passage", "Staging_Area", "Trophy_Room", 5, 2, 5, 30)
             gc.position_manager.add_door("Passage", "Staging_Area", "Arboretum_Room", 3, 2, 5, 30)

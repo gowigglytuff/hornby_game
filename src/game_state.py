@@ -742,7 +742,6 @@ class MenuState(object):
 
     def get_current_menu_layouts(self):
         menu_states = []
-
         for menu in chain(self.static_menus, self.visible_menus):
             menu_ghost = self.get_menu_ghost(menu)
             menu_avatar = self.gs.gv.get_menu_avatar(menu + "_avatar")
@@ -761,7 +760,10 @@ class MenuState(object):
         return self.menu_ghost_data_list[menu_name + "_ghost"]
 
     def get_active_menu(self):
-        active_menu = self.menu_ghost_data_list[self.menu_stack[0] + "_ghost"]
+        if len(self.menu_stack) >= 1:
+            active_menu = self.menu_ghost_data_list[self.menu_stack[0] + "_ghost"]
+        else:
+            active_menu = None
         return active_menu
 
     # region MENU DISPLAY LOGISTICS

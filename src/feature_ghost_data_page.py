@@ -166,6 +166,14 @@ class FeatureGhost(ABC):
         self.currently_animating = False
         self.currently_chatting = False
 
+    def update_spawn_manually(self, spawn_room, spawn_x, spawn_y):
+        self.spawn_x = spawn_x
+        self.spawn_y = spawn_y
+        self.spawn_room = spawn_room
+        self.spawn_facing = self.facing
+        self.currently_animating = False
+        self.currently_chatting = False
+
     def get_removed(self):
         pass
 

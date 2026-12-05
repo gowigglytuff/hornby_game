@@ -362,7 +362,10 @@ class ChattingMenuAvatar(BaseMenuAvatar):
 
         self.menu_display_details = {"default_width": 70, "default_height": 25, "align_x": "center", "align_y": "3/4", "coordinates": [0, 0]}
         self.fill_out_menu_info()
-        self.cage_group_dict = {"words_group": ComponentCageGroup(self.gc, self, "name_group", 1, 200, 0, 4, 20, 5, 130, 20, [], "left")}
+        self.cage_group_dict = {"words_group": ComponentCageGroup(self.gc, self, "words_group", 1, 200, 0, 4, 10, 15, 130, 20, [], "left"),
+                                "cursor_group": ComponentCageGroup(self.gc, self, "cursor_group", 1, 8, 0, 4, 10, 15, 130 - 10, 20, [], "left"),
+                                "friendship_group": ComponentCageGroup(self.gc, self, "friendship_group", 1, 80, 0, 1, 10, 0, 130 + 120, 20, [], "left"),
+                                "image_group": ComponentCageGroup(self.gc, self, "image_group", 1, 200, 0, 1, 200, 0, self.image_offset_x, self.image_offset_y, [], "left")}
 
     def get_menu_text_drawing_instructions(self, menu_info):
         menu_info = menu_info

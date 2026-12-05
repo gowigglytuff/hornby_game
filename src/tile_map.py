@@ -138,7 +138,7 @@ class SpecialBackground:
     def __init__(self, shapes_filename_list):
         self.rows = 30
         self.columns = 30
-        self.number_frames = 4
+        self.number_frames = 1
         self.tile_size = 16
         for frame in range(self.number_frames):
             frame += 1

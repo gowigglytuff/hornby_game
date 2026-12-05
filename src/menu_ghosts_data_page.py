@@ -119,6 +119,26 @@ class MenuGhost(object):
     def cursor_right(self):
         pass
 
+    def create_cursor_pass(self, cursor_starts_at_1, cursor, currently_selected, number_of_spaces):
+        if cursor_starts_at_1:
+            cursor_pass_list = [ComponentPass(" ", None)]
+            adjustment = 1
+        else:
+            cursor_pass_list = []
+            adjustment = 0
+        for space in range(number_of_spaces - adjustment):
+            if space == currently_selected:
+                if cursor:
+                    passer = ComponentPass(cursor, None)
+                    cursor_pass_list.append(passer)
+                else:
+                    passer = ComponentPass(" ", None)
+                    cursor_pass_list.append(passer)
+            else:
+                passer = ComponentPass(" ", None)
+                cursor_pass_list.append(passer)
+        return cursor_pass_list
+
     def reset_elements(self):
         self.reset_cursor()
         self.reset_text_boxes()
@@ -861,13 +881,18 @@ class ConversationOptionsMenuGhost(MenuGhost):
         cursor_image = self.cursor
         text_display_list = []
 
-        for item in range(len(source)):
-            text_display_list.append(source[item])
+        image_pass_list = [ComponentPass(self.face_image, None)]
 
-        menu_specific = {"friendship_level": self.friendship,
-                         "face_image": self.face_image,
-                         "speaker_name": self.talking_to,
-                         "actor_type": self.actor_type}
+        words_pass_list = [ComponentPass(self.talking_to, None)]
+
+        for item in source:
+            passer = ComponentPass(item, None)
+            words_pass_list.append(passer)
+
+        menu_specific = {"words_passes": words_pass_list,
+                         "image_passes": image_pass_list,
+                         "cursor_passes": self.create_cursor_pass(True, self.cursor, self.cursor_at[1], len(words_pass_list)),
+                         "friendship_passes": self.get_friendship_passes()}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
         self.menu_information = menu_information
@@ -876,6 +901,10 @@ class ConversationOptionsMenuGhost(MenuGhost):
     def do_option(self):
         menu_selection = self.get_current_menu_item()
         self.gc.menu_controller.conversation_options_menu_selection(menu_selection)
+
+    def get_friendship_passes(self):
+        friendship_pass = [ComponentPass(self.friendship, None)]
+        return friendship_pass
 
     def get_friendship(self, friendship):
         friendship_counter = " - - - - "
@@ -889,7 +918,7 @@ class ConversationOptionsMenuGhost(MenuGhost):
         #     friendship_counter = " \u2665 \u2665 \u2665 - "
         # elif friendship >= 4:
         #     friendship_counter = " \u2665 \u2665 \u2665 \u2665 "
-        elif 5 >= friendship >= 1 :
+        elif 5 >= friendship >= 1:
             friendship_counter = " \u2665 - - - "
         elif 10 >= friendship >= 6:
             friendship_counter = " \u2665 \u2665 - - "
@@ -965,13 +994,17 @@ class SellerOptionsMenuGhost(MenuGhost):
         cursor_image = self.cursor
         text_display_list = []
 
+        image_pass_list = [ComponentPass(self.face_image, None)]
+
         words_pass_list = [ComponentPass(self.talking_to, None)]
 
         for item in source:
             passer = ComponentPass(item, None)
             words_pass_list.append(passer)
 
-        menu_specific = {"words_passes": words_pass_list}
+        menu_specific = {"words_passes": words_pass_list,
+                         "image_passes": image_pass_list,
+                         "cursor_passes": self.create_cursor_pass(True, self.cursor, self.cursor_at[1], len(words_pass_list))}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
         self.menu_information = menu_information
@@ -1220,6 +1253,7 @@ class ChatMenuGhost(MenuGhost):
         cursor_image = self.cursor
         text_display_list = []
 
+        image_pass_list = [ComponentPass(self.face_image, None)]
 
         words_pass_list = [ComponentPass(self.talking_to, None)]
 
@@ -1227,7 +1261,9 @@ class ChatMenuGhost(MenuGhost):
             passer = ComponentPass(item, None)
             words_pass_list.append(passer)
 
-        menu_specific = {"words_passes": words_pass_list}
+        menu_specific = {"words_passes": words_pass_list,
+                         "image_passes": image_pass_list,
+                         "cursor_passes": self.create_cursor_pass(True, self.cursor, self.cursor_at[1], len(words_pass_list))}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
         self.menu_information = menu_information
@@ -1266,6 +1302,11 @@ class ChatMenuGhost(MenuGhost):
         self.cursor_at[0] = 0
         self.cursor_at[1] = 0
 
+    def cursor_down(self):
+        pass
+
+    def cursor_up(self):
+        pass
 
 class OutfitMenuGhost(MenuGhost):
     BASE = "outfit_menu"

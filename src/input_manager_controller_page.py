@@ -1,4 +1,5 @@
 import copy
+import math
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -677,9 +678,8 @@ class ScreenLayout(object):
         self.menu_layouts = self.gc.game.gs.ms.get_current_menu_layouts()
         self.room_layout = copy.copy(self.gc.get_current_room_layout())
 
-    def check_mouse_selection(self, mouse_x, mouse_y):
-        selected_menu = None
-        selected_room = None
+    def check_for_menu(self, mouse_x, mouse_y):
+        selected_menu = False
         for menu in self.menu_layouts:
             menu_start_x = menu["location_x"]
             menu_end_x = menu_start_x + menu["size_x"]
@@ -693,16 +693,16 @@ class ScreenLayout(object):
                     pass
             else:
                 pass
+        return selected_menu
 
+    def check_map(self, mouse_x, mouse_y):
+        selected_room = None
         base_locator_x = copy.copy(self.gc.game.gs.gv.base_locator_x) * GameSettings.TILESIZE
         base_locator_y = copy.copy(self.gc.game.gs.gv.base_locator_y) * GameSettings.TILESIZE
 
         camera = self.gc.game.gs.gv.get_camera_loc()
 
         room_start_x = base_locator_x - camera[0]
-
-        self.room_layout = copy.copy(self.gc.get_current_room_layout())
-        self.menu_layouts = self.gc.game.gs.ms.get_current_menu_layouts()
 
         room_end_x = room_start_x + self.room_layout["room_size_x"]
         room_start_y = base_locator_y - camera[1]
@@ -714,30 +714,60 @@ class ScreenLayout(object):
                 pass
         else:
             pass
+        return selected_room
+
+    def check_mouse_selection(self, mouse_x, mouse_y):
+        self.add_current_menus_to_layout()
+        selected_menu = self.check_for_menu(mouse_x, mouse_y)
+        selected_room = self.check_map(mouse_x, mouse_y)
+        selected_button = False
 
         if selected_menu:
-
-            selected_menu_ghost = self.gc.game.gs.ms.get_menu_ghost(selected_menu)
             selected_menu_avatar = self.gc.gs.gv.get_menu_avatar(selected_menu + "_avatar")
-            button_name = self.check_menu_for_button(selected_menu_avatar, mouse_x - menu_start_x, mouse_y - menu_start_y)
-            if button_name:
-                self.gc.menu_controller.push_menu_button(button_name, selected_menu_ghost)
+            selected_button = self.check_menu_for_button(selected_menu_avatar, mouse_x, mouse_y)
 
-            # selected_menu_ghost.cursor_left()
+        mouse_tile_tuple = self.determine_mouse_tile((mouse_x, mouse_y))
 
+        results_dict = {"selected_menu": selected_menu,
+                        "selected_button": selected_button,
+                        "selected_room": selected_room,
+                        "mouse_tile_tuple": mouse_tile_tuple}
+
+        game_mode = self.gc.return_game_mode()
+
+        if game_mode == "in_game":
+            self.gc.game.gc.process_mouse_click_results(results_dict)
+        elif game_mode == "builder":
+            self.gc.game.bc.process_mouse_click_results(results_dict)
+
+    def determine_mouse_tile(self, mouse_click):
+        mouse_x = mouse_click[0]
+        mouse_y = mouse_click[1]
+
+        base_locator_x = copy.copy(self.gc.gs.gv.base_locator_x)
+        base_locator_y = copy.copy(self.gc.gs.gv.base_locator_y)
+        camera = self.gc.gs.gv.get_camera_loc()
+
+        tile_x = math.ceil((mouse_x + camera[0])/GameSettings.TILESIZE - base_locator_x)
+        tile_y = math.ceil((mouse_y + camera[1])/GameSettings.TILESIZE - base_locator_y)
+
+        # print(mouse_x, mouse_y, base_locator_x, base_locator_y, camera, tile_x, tile_y)
+        return((tile_x, tile_y))
 
     def check_menu_for_button(self, menu_avatar, mouse_x, mouse_y):
+        specific_mouse_x = mouse_x - menu_avatar.menu_display_details["coordinates"][0]
+        specific_mouse_y = mouse_y - menu_avatar.menu_display_details["coordinates"][1]
         button_avatar_list = menu_avatar.button_list
 
-        selected_button = None
+        selected_button = False
 
         for button in button_avatar_list:
             button_start_x = button.x
             button_end_x = button_start_x + button.x_size
             button_start_y = button.y
             button_end_y = button_start_y + button.y_size
-            if button_start_x <= mouse_x <= button_end_x:
-                if button_start_y <= mouse_y <= button_end_y:
+            if button_start_x <= specific_mouse_x <= button_end_x:
+                if button_start_y <= specific_mouse_y <= button_end_y:
                     selected_button = button.name
 
         return selected_button

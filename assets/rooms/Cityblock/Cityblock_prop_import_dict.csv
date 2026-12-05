@@ -1,0 +1,15 @@
+﻿species,Cardboard_Boxes_1,display_name,Cardboard_Boxes_1,function,None,spawn_room,Cityblock,spawn_x,25,spawn_y,12,spawn_facing,Down,spawn_active,
+species,Cardboard_Boxes_2,display_name,Cardboard_Boxes_2,function,None,spawn_room,Cityblock,spawn_x,25,spawn_y,11,spawn_facing,Down,spawn_active,
+species,Cardboard_Boxes_3,display_name,Cardboard_Boxes_3,function,None,spawn_room,Cityblock,spawn_x,23,spawn_y,12,spawn_facing,Down,spawn_active,
+species,Cardboard_Boxes_4,display_name,Cardboard_Boxes_4,function,None,spawn_room,Cityblock,spawn_x,23,spawn_y,17,spawn_facing,Down,spawn_active,
+species,Tire,display_name,Tire,function,None,spawn_room,Cityblock,spawn_x,25,spawn_y,14,spawn_facing,Down,spawn_active,
+species,Garbagecan,display_name,Garbagecan,function,None,spawn_room,Cityblock,spawn_x,25,spawn_y,18,spawn_facing,Down,spawn_active,yes
+species,Garbagecan,display_name,Garbagecan,function,None,spawn_room,Cityblock,spawn_x,23,spawn_y,16,spawn_facing,Down,spawn_active,yes
+species,Lamppost,display_name,Lamppost,function,None,spawn_room,Cityblock,spawn_x,4,spawn_y,22,spawn_facing,Down,spawn_active,yes
+species,Lamppost,display_name,Lamppost,function,None,spawn_room,Cityblock,spawn_x,12,spawn_y,22,spawn_facing,Down,spawn_active,yes
+species,Lamppost,display_name,Lamppost,function,None,spawn_room,Cityblock,spawn_x,20,spawn_y,22,spawn_facing,Down,spawn_active,yes
+species,Lamppost,display_name,Lamppost,function,None,spawn_room,Cityblock,spawn_x,28,spawn_y,22,spawn_facing,Down,spawn_active,yes
+species,Lamppost,display_name,Lamppost,function,None,spawn_room,Cityblock,spawn_x,36,spawn_y,22,spawn_facing,Down,spawn_active,yes
+species,Lamppost,display_name,Lamppost,function,None,spawn_room,Cityblock,spawn_x,44,spawn_y,22,spawn_facing,Down,spawn_active,yes
+species,Garbagecan,display_name,Garbagecan,function,None,spawn_room,Cityblock,spawn_x,19,spawn_y,22,spawn_facing,Down,spawn_active,yes
+species,Garbagecan,display_name,Garbagecan,function,None,spawn_room,Cityblock,spawn_x,35,spawn_y,22,spawn_facing,Down,spawn_active,yes
