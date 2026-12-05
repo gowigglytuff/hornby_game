@@ -3,13 +3,14 @@ import math
 import random
 import shutil
 import textwrap
+from functools import partial
 
 import pygame
 
 from definitions import GameSettings, Types, Mundane
 from game_view import Outfit
 from menu_avatars_view_page import ListMenuAvatar, SuppliesMenuAvatar, KeyInventoryMenuAvatar, TreasuresInventoryMenuAvatar, GiftGivingMenuAvatar, AcquireMenuAvatar, SellerMenuAvatar, ChattingMenuAvatar, StatMenuAvatar, GameActionDialogueMenuAvatar, GuideMenuAvatar, GalleryMenuAvatar, NumberSelectionMenuAvatar, SubMenuAvatar, TextInputMenuAvatar, ImageMenuAvatar, BasketMenuAvatar, DeveloperMenuAvatar, CharacterAssemblyMenuAvatar, GameModeStatMenuAvatar, ClickListMenuAvatar, \
-    CharacterSpritesheetViewMenu
+    CharacterSpritesheetViewMenu, CheckClickListMenuAvatar
 from spritesheet import Spritesheet
 from text_input import get_input
 
@@ -118,6 +119,26 @@ class MenuGhost(object):
 
     def cursor_right(self):
         pass
+
+    def create_cursor_pass(self, cursor_starts_at_1, cursor, currently_selected, number_of_spaces):
+        if cursor_starts_at_1:
+            cursor_pass_list = [ComponentPass(" ", None)]
+            adjustment = 1
+        else:
+            cursor_pass_list = []
+            adjustment = 0
+        for space in range(number_of_spaces - adjustment):
+            if space == currently_selected:
+                if cursor:
+                    passer = ComponentPass(cursor, None)
+                    cursor_pass_list.append(passer)
+                else:
+                    passer = ComponentPass(" ", None)
+                    cursor_pass_list.append(passer)
+            else:
+                passer = ComponentPass(" ", None)
+                cursor_pass_list.append(passer)
+        return cursor_pass_list
 
     def reset_elements(self):
         self.reset_cursor()
@@ -861,13 +882,18 @@ class ConversationOptionsMenuGhost(MenuGhost):
         cursor_image = self.cursor
         text_display_list = []
 
-        for item in range(len(source)):
-            text_display_list.append(source[item])
+        image_pass_list = [ComponentPass(self.face_image, None)]
 
-        menu_specific = {"friendship_level": self.friendship,
-                         "face_image": self.face_image,
-                         "speaker_name": self.talking_to,
-                         "actor_type": self.actor_type}
+        words_pass_list = [ComponentPass(self.talking_to, None)]
+
+        for item in source:
+            passer = ComponentPass(item, None)
+            words_pass_list.append(passer)
+
+        menu_specific = {"words_passes": words_pass_list,
+                         "image_passes": image_pass_list,
+                         "cursor_passes": self.create_cursor_pass(True, self.cursor, self.cursor_at[1], len(words_pass_list)),
+                         "friendship_passes": self.get_friendship_passes()}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
         self.menu_information = menu_information
@@ -876,6 +902,10 @@ class ConversationOptionsMenuGhost(MenuGhost):
     def do_option(self):
         menu_selection = self.get_current_menu_item()
         self.gc.menu_controller.conversation_options_menu_selection(menu_selection)
+
+    def get_friendship_passes(self):
+        friendship_pass = [ComponentPass(self.friendship, None)]
+        return friendship_pass
 
     def get_friendship(self, friendship):
         friendship_counter = " - - - - "
@@ -889,7 +919,7 @@ class ConversationOptionsMenuGhost(MenuGhost):
         #     friendship_counter = " \u2665 \u2665 \u2665 - "
         # elif friendship >= 4:
         #     friendship_counter = " \u2665 \u2665 \u2665 \u2665 "
-        elif 5 >= friendship >= 1 :
+        elif 5 >= friendship >= 1:
             friendship_counter = " \u2665 - - - "
         elif 10 >= friendship >= 6:
             friendship_counter = " \u2665 \u2665 - - "
@@ -965,13 +995,17 @@ class SellerOptionsMenuGhost(MenuGhost):
         cursor_image = self.cursor
         text_display_list = []
 
+        image_pass_list = [ComponentPass(self.face_image, None)]
+
         words_pass_list = [ComponentPass(self.talking_to, None)]
 
         for item in source:
             passer = ComponentPass(item, None)
             words_pass_list.append(passer)
 
-        menu_specific = {"words_passes": words_pass_list}
+        menu_specific = {"words_passes": words_pass_list,
+                         "image_passes": image_pass_list,
+                         "cursor_passes": self.create_cursor_pass(True, self.cursor, self.cursor_at[1], len(words_pass_list))}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
         self.menu_information = menu_information
@@ -1220,6 +1254,7 @@ class ChatMenuGhost(MenuGhost):
         cursor_image = self.cursor
         text_display_list = []
 
+        image_pass_list = [ComponentPass(self.face_image, None)]
 
         words_pass_list = [ComponentPass(self.talking_to, None)]
 
@@ -1227,7 +1262,9 @@ class ChatMenuGhost(MenuGhost):
             passer = ComponentPass(item, None)
             words_pass_list.append(passer)
 
-        menu_specific = {"words_passes": words_pass_list}
+        menu_specific = {"words_passes": words_pass_list,
+                         "image_passes": image_pass_list,
+                         "cursor_passes": self.create_cursor_pass(True, self.cursor, self.cursor_at[1], len(words_pass_list))}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
         self.menu_information = menu_information
@@ -1265,6 +1302,12 @@ class ChatMenuGhost(MenuGhost):
         speaker_ghost.currently_chatting = False
         self.cursor_at[0] = 0
         self.cursor_at[1] = 0
+
+    def cursor_down(self):
+        pass
+
+    def cursor_up(self):
+        pass
 
 
 class OutfitMenuGhost(MenuGhost):
@@ -2900,7 +2943,7 @@ class CharacterAssemblyMenuGhost(MenuGhost):
 class RoomSelectMenuGhost(MenuGhost):
     BASE = "room_select_menu"
     NAME = BASE + "_ghost"
-    AVATAR = ListMenuAvatar
+    AVATAR = partial(ClickListMenuAvatar, columns=1, rows=7)
 
     def __init__(self, gc):
         super().__init__(gc)
@@ -2919,11 +2962,35 @@ class RoomSelectMenuGhost(MenuGhost):
         else:
             self.gc.view_room(menu_selection)
 
+    def setup_buttons_list(self):
+        for item in self.menu_item_list:
+            button_name = str(item) + "_button"
+            button_object = ButtonGhost(self.gc, button_name, self.BASE, "do_option", item)
+            self.button_list[button_name] = button_object
+
+    def generate_menu_information_package(self):
+        source = self.get_menu_items_to_display().copy()
+        cursor_at = self.cursor_at
+        cursor_image = self.cursor
+        text_display_list = []
+
+        # setting up parts selection list
+        text_list_passes = []
+        for item in self.menu_item_list:
+            passer = ComponentPass(item, item + "_button")
+            text_list_passes.append(passer)
+
+        menu_specific = {"items_passes": text_list_passes}
+
+        menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
+        return menu_information
+
 
 class BuilderFunctionsMenuGhost(MenuGhost):
     BASE = "builder_functions_menu"
     NAME = BASE + "_ghost"
-    AVATAR = ClickListMenuAvatar
+    AVATAR = partial(ClickListMenuAvatar, columns=1, rows=5)
 
     def __init__(self, gc):
         super().__init__(gc)
@@ -2958,7 +3025,63 @@ class BuilderFunctionsMenuGhost(MenuGhost):
             passer = ComponentPass(item, item + "_button")
             text_list_passes.append(passer)
 
-        menu_specific = {"text_list_passes": text_list_passes}
+        menu_specific = {"items_passes": text_list_passes}
+
+        menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
+        return menu_information
+
+
+class ObjectivesCompleterList(MenuGhost):
+    BASE = "objectives_completer_menu"
+    NAME = BASE + "_ghost"
+    AVATAR = partial(CheckClickListMenuAvatar, columns=1, rows=5)
+
+    def __init__(self, gc):
+        super().__init__(gc)
+        self.menu_header = None
+        self.menu_item_list = []
+        self.menu_check_list = []
+        self.setup_buttons_list()
+        self.menu_images_list = []
+        self.cursor = "-"
+        self.prepare_menu_for_display(None)
+
+    def prepare_menu_for_display(self, details):
+        self.menu_item_list = self.gc.gs.ot.return_list_of_all_objective_names()
+
+    def do_option(self, choice=None):
+        menu_selection = self.get_current_menu_item()
+        if choice is not None:
+            menu_selection = choice
+        self.gc.menu_controller.builder_function_menu_selection(menu_selection)
+
+    def setup_buttons_list(self):
+        for item in range(5):
+            button_name = str(item) + "_button"
+            button_object = ButtonGhost(self.gc, button_name, self.BASE, "do_option", item)
+            self.button_list[button_name] = button_object
+
+    def generate_menu_information_package(self):
+        source = self.get_menu_items_to_display().copy()
+        cursor_at = self.cursor_at
+        cursor_image = self.cursor
+        text_display_list = []
+
+        # setting up parts selection list
+        text_list_passes = []
+        for item in self.menu_item_list:
+            passer = ComponentPass(item, item + "_button")
+            text_list_passes.append(passer)
+        # checks pass list
+
+        checks_list_passes = []
+        for item in range(5):
+            passer = ComponentPass("X", str(item) + "_button")
+            checks_list_passes.append(passer)
+
+        menu_specific = {"items_passes": text_list_passes,
+                         "checks_passes": checks_list_passes}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
         self.menu_information = menu_information

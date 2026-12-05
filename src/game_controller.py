@@ -68,7 +68,7 @@ class GameEvents(object):
                                   self.mouse_report_location_event],
                            .1: [self.pigeon_activation,
                                 self.pop_timed_procks],
-                           .25: [self.switch_tile_frame_event],
+                           # .25: [self.switch_tile_frame_event],
                            .5: [self.switch_flash_event],
                            .75: [],
                            1: [self.clock_pass_minute_event],
@@ -245,6 +245,12 @@ class Controller(object):
             self.gs.gv.show_view_window = True
         else:
             self.gs.gv.show_view_window = False
+
+    def process_mouse_click_results(self, results_dict):
+        pass
+
+    def determine_map_click_action(self, selected_room, tile_x, tile_y):
+        pass
 
     def get_current_room_layout(self):
         room_object = self.gs.get_current_view_room()
@@ -451,7 +457,6 @@ class GameController(Controller):
         self.held_keys = [pygame.K_x]
         self.feature_animations_in_progress = []
         self.scene_animations_in_progress = []
-        self.move_counter = 0
         self.flashing_currently = False
         self.rotation_number = 0
         self.held_step = SceneStep(self, "character_action", "Cowboy_5", "walk_left", Action.move(Direction.LEFT))
@@ -1565,6 +1570,7 @@ class BuilderController(Controller):
         super().__init__(game, game_view, game_state, game_data)
         self.menu_controller = BuilderMenuController(self)  # type:BuilderMenuController
         self.show_unique_names_on = False
+        self.lb = LevelBuilder(self)
 
     def enter_builder_mode(self):
         new_mode = "builder"
@@ -1594,7 +1600,7 @@ class BuilderController(Controller):
 
     def report_mouse_location(self):
         mouse_location = pygame.mouse.get_pos()
-        mouse_click_tiles = self.determine_mouse_tile(mouse_location)
+        mouse_click_tiles = self.screen_layout.determine_mouse_tile(mouse_location)
         mouse_x = mouse_click_tiles[0]
         mouse_y = mouse_click_tiles[1]
         current_room = self.gs.get_current_view_room()
@@ -1646,35 +1652,35 @@ class BuilderController(Controller):
     #     mouse_y = mouse_click[1]
     #     self.screen_layout.check_mouse_selection(mouse_x, mouse_y)
 
-    def determine_mouse_tile(self, mouse_click):
-        mouse_x = mouse_click[0]
-        mouse_y = mouse_click[1]
-
-        base_locator_x = copy.copy(self.gs.gv.base_locator_x)
-        base_locator_y = copy.copy(self.gs.gv.base_locator_y)
-        camera = self.gs.gv.get_camera_loc()
-
-        tile_x = math.ceil((mouse_x + camera[0])/GameSettings.TILESIZE - base_locator_x)
-        tile_y = math.ceil((mouse_y + camera[1])/GameSettings.TILESIZE - base_locator_y)
-
-        # print(mouse_x, mouse_y, base_locator_x, base_locator_y, camera, tile_x, tile_y)
-        return(tile_x, tile_y)
-
-    def fetch_feature_from_mouse_click(self, mouse_click):
-        mouse_click_tiles = self.determine_mouse_tile(mouse_click)
-        mouse_x = mouse_click_tiles[0]
-        mouse_y = mouse_click_tiles[1]
-        current_room = self.gs.get_current_view_room()
-        mouse_x_in_range = current_room.x_size > mouse_x > 0
-        mouse_y_in_range = current_room.y_size > mouse_y > 0
-        if mouse_x_in_range and mouse_y_in_range:
-            cube = current_room.access_cube(mouse_x, mouse_y)
-            if cube.filling_unique_name:
-                print("Cube " + str(mouse_x) + ", " + str(mouse_y) + " contains: " + cube.filling_unique_name)
-            else:
-                print("Cube " + str(mouse_x) + ", " + str(mouse_y) + "is empty...")
+    def process_mouse_click_results(self, results_dict):
+        selected_menu = results_dict["selected_menu"]
+        selected_button = results_dict["selected_button"]
+        selected_room = results_dict["selected_room"]
+        mouse_tile_tuple = results_dict["mouse_tile_tuple"]
+        click_out_of_menu = self.check_for_click_out_of_menu(selected_menu)
+        if click_out_of_menu:
+            active_menu = self.gs.ms.get_active_menu()
+            self.menu_controller.exit_menu(active_menu.BASE)
         else:
-            print("out of range")
+            if selected_menu:
+                selected_menu_ghost = self.game.gs.ms.get_menu_ghost(selected_menu)
+                if selected_button:
+                    self.menu_controller.push_menu_button(selected_button, selected_menu_ghost)
+            else:
+                if selected_room:
+                    self.determine_map_click_action(selected_room, mouse_tile_tuple[0], mouse_tile_tuple[1])
+
+    def check_for_click_out_of_menu(self, selected_menu):
+        click_out_of_menu = False
+        active_menu = self.gs.ms.get_active_menu()
+        if active_menu:
+            if selected_menu != active_menu.BASE:
+                click_out_of_menu = True
+
+        return click_out_of_menu
+
+    def determine_map_click_action(self, selected_room, tile_x, tile_y):
+        self.lb.act_on_map_click(selected_room, tile_x, tile_y)
 
     def get_current_room_layout(self):
         room_object = self.gs.get_current_view_room()
@@ -1684,3 +1690,62 @@ class BuilderController(Controller):
         return room_layout
 
 
+class LevelBuilder(object):
+    def __init__(self, controller):
+        self.controller = controller #type: BuilderController
+        self.selected_feature = None
+
+    def select_feature(self, feature_name):
+        self.selected_feature = feature_name
+
+    def get_selected_feature(self):
+        return self.selected_feature
+
+    def selected_feature_drop(self, selected_room_name, tile_x, tile_y):
+        feature_ghost = self.controller.gs.get_feature_ghost(self.get_selected_feature())
+        feature_avatar = self.controller.gs.gv.get_feature_avatar(self.get_selected_feature())
+        current_room = self.controller.gs.get_room(self.controller.gs.get_feature_ghost(self.get_selected_feature()).current_room)
+        selected_room = self.controller.gs.get_room(selected_room_name)
+        self.controller.position_manager.move_ghost(feature_ghost, current_room, selected_room, tile_x, tile_y)
+        self.controller.gs.gv.move_avatar_to_chosen_tile(feature_avatar, tile_x, tile_y)
+        feature_ghost.update_spawn_manually(selected_room_name, tile_x, tile_y)
+        self.selected_feature = None
+
+    def act_on_map_click(self, selected_room, tile_x, tile_y):
+        chosen_feature = self.fetch_feature_from_mouse_click(selected_room, tile_x, tile_y)
+
+        if self.selected_feature:
+            self.selected_feature_drop(selected_room, tile_x, tile_y)
+
+        else:
+            if chosen_feature:
+                self.select_feature(chosen_feature)
+                print("selected: " + chosen_feature)
+
+    def fetch_feature_from_mouse_click(self, selected_room_name, tile_x, tile_y):
+        chosen_feature = None
+        selected_room = self.controller.gs.get_room(selected_room_name)
+        mouse_x_in_range = selected_room.x_size >= tile_x > 0
+        mouse_y_in_range = selected_room.y_size >= tile_y > 0
+        if mouse_x_in_range and mouse_y_in_range:
+            chosen_feature = self.check_tile_for_feature(selected_room, tile_x, tile_y)
+            self.check_for_features_attached_to_tile(selected_room_name, tile_x, tile_y)
+        else:
+            print("out of range")
+        return chosen_feature
+
+    def check_tile_for_feature(self, selected_room, tile_x, tile_y):
+        chosen_feature = None
+        cube = selected_room.access_cube(tile_x, tile_y)
+        if cube.filling_unique_name:
+            chosen_feature = cube.filling_unique_name
+            print("Cube " + str(tile_x) + ", " + str(tile_y) + " contains: " + cube.filling_unique_name)
+        else:
+            print("Cube " + str(tile_x) + ", " + str(tile_y) + "is empty...")
+        return chosen_feature
+
+    def check_for_features_attached_to_tile(self, selected_room_name, tile_x, tile_y):
+        all_features = self.controller.gs.get_all_features_in_room(selected_room_name)
+        for feature in all_features:
+            if (feature.x == tile_x) and (feature.y == tile_y):
+                print(feature.unique_name, feature.active)

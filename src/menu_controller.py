@@ -1,4 +1,5 @@
 import copy
+from random import choice
 from typing import TYPE_CHECKING
 
 from definitions import Types, Mundane

@@ -312,29 +312,64 @@ class ListMenuAvatar(BaseMenuAvatar):
 class ClickListMenuAvatar(BaseMenuAvatar):
     NAME = "click_list_menu_avatar"
 
-    def __init__(self, gc, name):
+    def __init__(self, gc, name, columns, rows):
         super().__init__(gc, name)
 
         self.menu_display_details = {"default_width": 35, "default_height": 53, "align_x": "left", "align_y": "bottom", "coordinates": [0, 0]}
         self.fill_out_menu_info()
-        self.cage_group_dict = {"items_group": ComponentCageGroup(self.gc, self, "items_group", 1, 140, 0, 5, 15, 15, "left", 15, [], "left")}
+        self.cage_group_dict = {"items_group": ComponentCageGroup(self.gc, self, "items_group", columns, 140, 0, rows, 15, 15, "left", 15, [], "left")}
 
     def get_menu_text_drawing_instructions(self, menu_info):
         menu_info = menu_info
-        text_display_list = menu_info.text_display_list
-        header = menu_info.header
-        cursor_image = menu_info.cursor_image
-        cursor_at = menu_info.cursor_at
 
-        text_pass_list = menu_info.menu_specific_details_dict["text_list_passes"]
-        self.process_text_pass_list(text_pass_list, "items_group")
-        text_group = self.return_cage_group_images("items_group")
-
-        final_menu_text = text_group
+        final_menu_text = []
+        for item in menu_info.menu_specific_details_dict.keys():
+            completed_group = self.take_passes_and_assign_to_group(menu_info, item)
+            final_menu_text = final_menu_text + completed_group
 
         self.final_menu_text = final_menu_text
 
         return final_menu_text
+
+    def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
+        image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
+        image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
+        print(image_pass)
+        self.process_text_pass_list(image_pass, image_pass_related_group_name)
+        complete_group = self.return_cage_group_images(image_pass_related_group_name)
+        return complete_group
+
+
+class CheckClickListMenuAvatar(BaseMenuAvatar):
+    NAME = "click_list_menu_avatar"
+
+    def __init__(self, gc, name, columns, rows):
+        super().__init__(gc, name)
+
+        self.menu_display_details = {"default_width": 40, "default_height": 53, "align_x": "left", "align_y": "bottom", "coordinates": [0, 0]}
+        self.fill_out_menu_info()
+        self.cage_group_dict = {"items_group": ComponentCageGroup(self.gc, self, "items_group", columns, 140, 0, rows, 15, 15, 45, 15, [], "left"),
+                                "checks_group": ComponentCageGroup(self.gc, self, "checks_group", columns, 15, 0, rows, 15, 15, "left", 15, [], "left")}
+
+    def get_menu_text_drawing_instructions(self, menu_info):
+        menu_info = menu_info
+
+        final_menu_text = []
+        for item in menu_info.menu_specific_details_dict.keys():
+            completed_group = self.take_passes_and_assign_to_group(menu_info, item)
+            final_menu_text = final_menu_text + completed_group
+
+        self.final_menu_text = final_menu_text
+
+        return final_menu_text
+
+    def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
+        image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
+        image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
+        print(image_pass)
+        self.process_text_pass_list(image_pass, image_pass_related_group_name)
+        complete_group = self.return_cage_group_images(image_pass_related_group_name)
+        return complete_group
 
 
 class BasketMenuAvatar(BaseMenuAvatar):
@@ -362,7 +397,10 @@ class ChattingMenuAvatar(BaseMenuAvatar):
 
         self.menu_display_details = {"default_width": 70, "default_height": 25, "align_x": "center", "align_y": "3/4", "coordinates": [0, 0]}
         self.fill_out_menu_info()
-        self.cage_group_dict = {"words_group": ComponentCageGroup(self.gc, self, "name_group", 1, 200, 0, 4, 20, 5, 130, 20, [], "left")}
+        self.cage_group_dict = {"words_group": ComponentCageGroup(self.gc, self, "words_group", 1, 200, 0, 4, 10, 15, 130, 20, [], "left"),
+                                "cursor_group": ComponentCageGroup(self.gc, self, "cursor_group", 1, 8, 0, 4, 10, 15, 130 - 10, 20, [], "left"),
+                                "friendship_group": ComponentCageGroup(self.gc, self, "friendship_group", 1, 80, 0, 1, 10, 0, 130 + 120, 20, [], "left"),
+                                "image_group": ComponentCageGroup(self.gc, self, "image_group", 1, 200, 0, 1, 200, 0, self.image_offset_x, self.image_offset_y, [], "left")}
 
     def get_menu_text_drawing_instructions(self, menu_info):
         menu_info = menu_info

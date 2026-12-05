@@ -146,7 +146,6 @@ class PositionManager(object):
         return proper_angle
 
     def move_ghost(self, feature, current_room, target_room, target_x, target_y):
-        self.gc.move_counter += 1
         feature_ghost = feature
         current_x = copy.copy(feature_ghost.x)
         current_y = copy.copy(feature_ghost.y)

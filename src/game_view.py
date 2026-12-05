@@ -491,6 +491,11 @@ class GameView(object):
         animation = self.animation_manager.get_animation(animation_name)
         feature_avatar.initiate_animation(animation)
 
+    def move_avatar_to_chosen_tile(self, chosen_avatar, chosen_tile_x, chosen_tile_y):
+        x_change = (chosen_tile_x - chosen_avatar.image_x) * GameSettings.TILESIZE
+        y_change = (chosen_tile_y - chosen_avatar.image_y) * GameSettings.TILESIZE
+        chosen_avatar.move_avatar(x_change, y_change)
+
     # endregion
 
     # region INDEPENDENT ANIMATION

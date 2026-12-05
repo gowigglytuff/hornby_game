@@ -6,7 +6,7 @@ import feature_ghost_data_page
 from feature_ghost_data_page import PlayerGhost
 from feature_image_handling import FeatureSpritesheet
 from menu_ghosts_data_page import StatMenuGhost, SubMenuGhost, SuppliesInventoryMenuGhost, KeyInventoryMenuGhost, ConversationOptionsMenuGhost, GameActionDialogueMenuGhost, ChatMenuGhost, AcquireMenuGhost, GalleryMenuGhost, GiftGivingMenuGhost, TreasureInventoryMenuGhost, GameModeStatMenuGhost, DeveloperMenuGhost, WordsMenuGhost, DepositMenuGhost, CharacterAssemblyMenuGhost, PictureMenuGhost, BasketMenuGhost, SellerOptionsMenuGhost, SellItemMenuGhost, SellerMenuGhost, NumberSelectionMenuGhost, \
-    TextInputMenuGhost, BuilderFunctionsMenuGhost, RoomSelectMenuGhost, CharacterSpritesheetViewMenuGhost
+    TextInputMenuGhost, BuilderFunctionsMenuGhost, RoomSelectMenuGhost, CharacterSpritesheetViewMenuGhost, ObjectivesCompleterList
 from input_manager_controller_page import *
 from definitions import Direction, Types, GameSettings, Mundane
 from position_manager_state_page import Room, Door
@@ -27,6 +27,7 @@ class GameState(object):
         self.gd = game_data  # type: GameData
         self.ms = MenuState(self)
         self.cc = ConditionChecker(self) # type:ConditionChecker
+        self.ot = ObjectiveTracker(self) # type:ObjectiveTracker
         self.ghost_classes = {}
         self.type_translator = {"Character": Types.CHARACTER, "Seller": Types.SELLER, "Actor": Types.ACTOR, "Prop": Types.PROP, "Deco": Types.DECO}
         self.sub_type_translator = {"None": None, "Character": Types.CHARACTER, "Seller": Types.SELLER,  "Friend": Types.FRIEND, "Bird": Types.BIRD, "Tree": Types.TREE, "Prop": Types.PROP, "Deco": Types.DECO}
@@ -720,7 +721,7 @@ class MenuState(object):
                                ChatMenuGhost, GalleryMenuGhost, OutfitMenuGhost, MapMenuGhost,
                                BasketMenuGhost, PictureMenuGhost, GiftGivingMenuGhost, CharacterAssemblyMenuGhost]
 
-        self.builder_menu_load_list = [RoomSelectMenuGhost, BuilderFunctionsMenuGhost, CharacterSpritesheetViewMenuGhost]
+        self.builder_menu_load_list = [RoomSelectMenuGhost, BuilderFunctionsMenuGhost, CharacterSpritesheetViewMenuGhost, ObjectivesCompleterList]
         self.menu_ghost_data_list = {}
         self.gs = gs_input
         self.gc = self.gs.gc  # type: GameController
@@ -742,7 +743,6 @@ class MenuState(object):
 
     def get_current_menu_layouts(self):
         menu_states = []
-
         for menu in chain(self.static_menus, self.visible_menus):
             menu_ghost = self.get_menu_ghost(menu)
             menu_avatar = self.gs.gv.get_menu_avatar(menu + "_avatar")
@@ -761,7 +761,10 @@ class MenuState(object):
         return self.menu_ghost_data_list[menu_name + "_ghost"]
 
     def get_active_menu(self):
-        active_menu = self.menu_ghost_data_list[self.menu_stack[0] + "_ghost"]
+        if len(self.menu_stack) >= 1:
+            active_menu = self.menu_ghost_data_list[self.menu_stack[0] + "_ghost"]
+        else:
+            active_menu = None
         return active_menu
 
     # region MENU DISPLAY LOGISTICS
@@ -815,6 +818,27 @@ class MenuState(object):
                 elif self.gs.gc.game.mode == "builder":
                     self.gs.gc.game.set_active_keyboard_manager(BuilderKeyboardManager.ID)
     # endregion
+
+
+class ObjectiveTracker(object):
+    def __init__(self, gs_input):
+        self.gs = gs_input #type: GameState
+        self.gc = self.gs.gc  # type: GameController
+        self.objective_dict = {"catch a cat": Objective(self, "catch a cat")}
+
+    def add_objective_to_dict(self, objective_name, objective_object):
+        self.objective_dict[objective_name] = objective_object
+
+    def make_objective_complete(self, objective_name):
+        self.objective_dict[objective_name].make_complete()
+
+    def make_objective_incomplete(self, objective_name):
+        self.objective_dict[objective_name].make_incomplete()
+
+    def return_list_of_all_objective_names(self):
+        objective_names_list = list(self.objective_dict.keys())
+        return objective_names_list
+
 
 class ConditionChecker(object):
     def __init__(self, gs_input):
@@ -988,6 +1012,7 @@ class GameData(object):
     def delete_character_spritesheet_from_dict(self, sheet_name):
         del self.character_spritesheets_dict[sheet_name]
 
+
 class Action(object):
     def __init__(self, direction):
         self.direction = direction
@@ -1011,3 +1036,17 @@ class Action(object):
 
     def animate(self):
         pass
+
+
+class Objective(object):
+    def __init__(self, ot_input, name):
+        self.ot_input = ot_input
+        self.name = name
+        self.complete = False
+
+    def make_complete(self):
+        self.complete = True
+
+    def make_incomplete(self):
+        self.complete = False
+
