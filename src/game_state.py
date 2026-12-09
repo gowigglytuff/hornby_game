@@ -824,7 +824,11 @@ class ObjectiveTracker(object):
     def __init__(self, gs_input):
         self.gs = gs_input #type: GameState
         self.gc = self.gs.gc  # type: GameController
-        self.objective_dict = {"catch a cat": Objective(self, "catch a cat")}
+        self.objective_dict = {"catch a cat": Objective(self, "catch a cat"),
+                               "throw a ball": Objective(self, "throw a ball"),
+                               "each some pizza": Objective(self, "each some pizza"),
+                               "fly to moon": Objective(self, "fly to moon"),
+                               "roll a die": Objective(self, "roll a die")}
 
     def add_objective_to_dict(self, objective_name, objective_object):
         self.objective_dict[objective_name] = objective_object

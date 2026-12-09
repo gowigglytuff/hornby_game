@@ -1287,7 +1287,6 @@ class ChatMenuGhost(MenuGhost):
         elif (len(self.current_phrase) <= 2) and (len(self.current_phrase) > 0):
             remaining_phrases = len(self.current_phrase)
             for line in range(remaining_phrases):
-                print(line)
                 self.menu_item_list.append(self.current_phrase.pop(0))
             for line in range(3 - remaining_phrases):
                 print("line add")
@@ -3041,24 +3040,35 @@ class ObjectivesCompleterList(MenuGhost):
         super().__init__(gc)
         self.menu_header = None
         self.menu_item_list = []
-        self.menu_check_list = []
+        self.currently_displayed_items = []
+        self.menu_check_list = ["O", "O", "O", "O", "O"]
+        self.prepare_menu_for_display(None)
         self.setup_buttons_list()
         self.menu_images_list = []
         self.cursor = "-"
-        self.prepare_menu_for_display(None)
+
 
     def prepare_menu_for_display(self, details):
         self.menu_item_list = self.gc.gs.ot.return_list_of_all_objective_names()
+        self.currently_displayed_items = copy.copy(self.menu_item_list)
+
+    def check_box(self, box_number):
+        if self.menu_check_list[box_number] == "O":
+            self.menu_check_list[box_number] = "X"
+        else:
+            self.menu_check_list[box_number] = "O"
 
     def do_option(self, choice=None):
         menu_selection = self.get_current_menu_item()
         if choice is not None:
             menu_selection = choice
-        self.gc.menu_controller.builder_function_menu_selection(menu_selection)
+        print(menu_selection)
+        index = self.menu_item_list.index(choice)
+        self.check_box(index)
 
     def setup_buttons_list(self):
-        for item in range(5):
-            button_name = str(item) + "_button"
+        for index, item in enumerate(self.menu_item_list):
+            button_name = str(index) + "_button"
             button_object = ButtonGhost(self.gc, button_name, self.BASE, "do_option", item)
             self.button_list[button_name] = button_object
 
@@ -3070,14 +3080,15 @@ class ObjectivesCompleterList(MenuGhost):
 
         # setting up parts selection list
         text_list_passes = []
-        for item in self.menu_item_list:
-            passer = ComponentPass(item, item + "_button")
+        for index, item in enumerate(self.menu_item_list):
+            passer = ComponentPass(item, str(index) + "_button")
             text_list_passes.append(passer)
         # checks pass list
 
         checks_list_passes = []
-        for item in range(5):
-            passer = ComponentPass("X", str(item) + "_button")
+        for index, item in enumerate(self.menu_check_list):
+            print(index, item)
+            passer = ComponentPass(self.menu_check_list[index], str(index) + "_button")
             checks_list_passes.append(passer)
 
         menu_specific = {"items_passes": text_list_passes,

@@ -334,7 +334,7 @@ class ClickListMenuAvatar(BaseMenuAvatar):
     def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
         image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
         image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
-        print(image_pass)
+
         self.process_text_pass_list(image_pass, image_pass_related_group_name)
         complete_group = self.return_cage_group_images(image_pass_related_group_name)
         return complete_group
@@ -366,7 +366,6 @@ class CheckClickListMenuAvatar(BaseMenuAvatar):
     def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
         image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
         image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
-        print(image_pass)
         self.process_text_pass_list(image_pass, image_pass_related_group_name)
         complete_group = self.return_cage_group_images(image_pass_related_group_name)
         return complete_group
@@ -417,7 +416,6 @@ class ChattingMenuAvatar(BaseMenuAvatar):
     def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
         image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
         image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
-        print(image_pass)
         self.process_text_pass_list(image_pass, image_pass_related_group_name)
         complete_group = self.return_cage_group_images(image_pass_related_group_name)
         return complete_group
