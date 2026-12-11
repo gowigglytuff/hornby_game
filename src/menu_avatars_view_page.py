@@ -106,6 +106,7 @@ class BaseMenuAvatar(object):
 
     def assign_list_of_images_to_group_cage(self, group_name, image_list):
         group = self.cage_group_dict[group_name]
+        print(group_name)
         group.assign_list_of_images_to_cage(image_list)
 
     def fill_out_menu_info(self):
@@ -369,6 +370,21 @@ class CheckClickListMenuAvatar(BaseMenuAvatar):
         self.process_text_pass_list(image_pass, image_pass_related_group_name)
         complete_group = self.return_cage_group_images(image_pass_related_group_name)
         return complete_group
+
+
+class ObjectiveBuilderListMenuAvatar(CheckClickListMenuAvatar):
+    NAME = "objectives_builder_list_menu_avatar"
+
+    def __init__(self, gc, name, columns, rows):
+        super().__init__(gc, name, columns, rows)
+
+        self.menu_display_details = {"default_width": 40, "default_height": 53, "align_x": "left", "align_y": "bottom", "coordinates": [0, 0]}
+        self.fill_out_menu_info()
+        self.cage_group_dict = {"items_group": ComponentCageGroup(self.gc, self, "items_group", columns, 140, 0, rows, 15, 15, 45, 45, [], "left"),
+                                "checks_group": ComponentCageGroup(self.gc, self, "checks_group", columns, 15, 0, rows, 15, 15, "left", 45, [], "left"),
+                                "button_group": ComponentCageGroup(self.gc, self, "button_group", 1, 140, 0, 1, 15, 0, "center", 15, [], "center"),
+                                "textbox_group": ComponentCageGroup(self.gc, self, "textbox_group", 1, 200, 0, 1, 30, 0, "center", 200, [], "center"),
+                                "arrows_group": ComponentCageGroup(self.gc, self, "arrows_group", 2, 15, 145, 1, 15, 0, "center", 15, [], "center")}
 
 
 class BasketMenuAvatar(BaseMenuAvatar):

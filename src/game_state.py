@@ -828,7 +828,10 @@ class ObjectiveTracker(object):
                                "throw a ball": Objective(self, "throw a ball"),
                                "each some pizza": Objective(self, "each some pizza"),
                                "fly to moon": Objective(self, "fly to moon"),
-                               "roll a die": Objective(self, "roll a die")}
+                               "roll a die": Objective(self, "roll a die"),
+                               "double or nothing": Objective(self, "roll a die"),
+                               "cheat at darts": Objective(self, "roll a die"),
+                               "feel sad for a while": Objective(self, "roll a die")}
 
     def add_objective_to_dict(self, objective_name, objective_object):
         self.objective_dict[objective_name] = objective_object
@@ -838,6 +841,12 @@ class ObjectiveTracker(object):
 
     def make_objective_incomplete(self, objective_name):
         self.objective_dict[objective_name].make_incomplete()
+
+    def make_objective_test_complete(self, objective_name):
+        self.objective_dict[objective_name].make_test_complete()
+
+    def make_objective_test_incomplete(self, objective_name):
+        self.objective_dict[objective_name].make_test_incomplete()
 
     def return_list_of_all_objective_names(self):
         objective_names_list = list(self.objective_dict.keys())
@@ -1047,10 +1056,17 @@ class Objective(object):
         self.ot_input = ot_input
         self.name = name
         self.complete = False
+        self.test_complete = False
 
     def make_complete(self):
         self.complete = True
 
     def make_incomplete(self):
+        self.complete = False
+
+    def make_test_complete(self):
+        self.complete = True
+
+    def make_test_incomplete(self):
         self.complete = False
 

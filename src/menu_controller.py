@@ -441,12 +441,19 @@ class TextBoxController(object):
         self.controller = gc
 
     def key_letter_pressed(self, letter):
+        current_text_box = self.menu_controller.get_current_text_box()
         if self.check_if_at_letter_limit():
             pass
         else:
-            current_text_box = self.menu_controller.get_current_text_box()
-            current_text_box.add_letter(letter)
-            self.menu_controller.update_current_menu_text_and_images()
+            if current_text_box.type == "instant":
+                current_text_box.add_letter(letter)
+                current_menu_ghost = self.controller.gs.ms.get_active_menu()
+                current_menu_ghost.search_through_objectives(current_text_box.current_text)
+                self.menu_controller.update_current_menu_text_and_images()
+
+            else:
+                current_text_box.add_letter(letter)
+                self.menu_controller.update_current_menu_text_and_images()
 
     def key_return_pressed(self):
         if self.check_if_text_long_enough():
@@ -457,8 +464,14 @@ class TextBoxController(object):
 
     def key_backspace_pressed(self):
         current_text_box = self.menu_controller.get_current_text_box()
-        current_text_box.erase_letter()
-        self.menu_controller.update_current_menu_text_and_images()
+        if current_text_box.type == "instant":
+            current_text_box.erase_letter()
+            current_menu_ghost = self.controller.gs.ms.get_active_menu()
+            current_menu_ghost.search_through_objectives(current_text_box.current_text)
+            self.menu_controller.update_current_menu_text_and_images()
+        else:
+            current_text_box.erase_letter()
+            self.menu_controller.update_current_menu_text_and_images()
 
     def mouse_clicked(self, click):
         current_text_box = self.menu_controller.get_current_text_box()
