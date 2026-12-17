@@ -3303,6 +3303,7 @@ class SelectedFeatureViewMenuGhost(MenuGhost):
         self.currently_displayed_items = []
         self.selected_feature_unique_name = None
         self.selected_feature_display_image = None
+        self.functions_list = ["Location", "Image", "Transitions", "Dialogues", "Animations"]
         self.prepare_menu_for_display(None)
 
     def set_current_feature(self, feature_unique_name):
@@ -3312,12 +3313,12 @@ class SelectedFeatureViewMenuGhost(MenuGhost):
     def unset_current_feature(self):
         self.selected_feature_unique_name = None
         empty_box = pygame.Surface((32, 48))
-        empty_box.fill((0, 0, 0))
+        empty_box.fill((255, 255, 255))
         self.selected_feature_display_image = empty_box
 
     def prepare_menu_for_display(self, details):
         empty_box = pygame.Surface((32, 48))
-        empty_box.fill((0, 0, 0))
+        empty_box.fill((255, 255, 255))
         self.selected_feature_display_image = empty_box
 
     def generate_menu_information_package(self):
@@ -3328,7 +3329,13 @@ class SelectedFeatureViewMenuGhost(MenuGhost):
         # setting up parts selection list
         spritesheet_image_pass = [ComponentPass(self.selected_feature_display_image, None)]
 
-        menu_specific = {"spritesheet_passes": spritesheet_image_pass}
+        functions_passes_list = []
+        for item in self.functions_list:
+            function_item = ComponentPass(item, item + "_button")
+            functions_passes_list.append(function_item)
+
+        menu_specific = {"spritesheet_passes": spritesheet_image_pass,
+                         "functions_passes": functions_passes_list}
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
         self.menu_information = menu_information

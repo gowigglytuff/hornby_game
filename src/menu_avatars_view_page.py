@@ -1124,13 +1124,10 @@ class SelectedFeatureViewMenuAvatar(BaseMenuAvatar):
     def __init__(self, gc, name):
         super().__init__(gc, name)
 
-        self.menu_display_details = {"default_width": 25, "default_height": 35, "align_x": "right", "align_y": "top", "coordinates": [0, 0]}
+        self.menu_display_details = {"default_width": 45, "default_height": 40, "align_x": "right", "align_y": "top", "coordinates": [0, 0]}
         self.fill_out_menu_info()
-        # self.cage_group_dict = {"name_group": ComponentCageGroup(self.gc, self, "name_group", 1, 100, 0, 1, 20, 0, "center", 15, [], "center"),
-        #                         "spritesheet_group": ComponentCageGroup(self.gc, self, "spritesheet_group", 1, 128, 0, 1, 192, 0, "center", 45, [], "center"),
-        #                         "functions_group": ComponentCageGroup(self.gc, self, "functions_group", 2, 70, 0, 1, 20, 0, "center", 250, [], "center"),
-        #                         "arrows_group": ComponentCageGroup(self.gc, self, "arrows_group", 2, 10, 120, 1, 10, 0, "center", 15, [], "center")}
-        self.cage_group_dict = {"spritesheet_group": ComponentCageGroup(self.gc, self, "spritesheet_group", 1, 128, 0, 1, 192, 0, "center", 45, [], "center")}
+        self.cage_group_dict = {"spritesheet_group": ComponentCageGroup(self.gc, self, "spritesheet_group", 1, 32, 0, 1, 48, 0, 45, 75, [], "center"),
+                                "functions_group": ComponentCageGroup(self.gc, self, "functions_group", 1, 100, 15, 6, 15, 15, "right", 15, [], "center")}
 
     def get_menu_text_drawing_instructions(self, menu_info):
         menu_info = menu_info
@@ -1243,7 +1240,7 @@ class ComponentCageGroup(object):
         elif starting_x == "left":
             starting_x_loc = self.menu.offset_x
         elif starting_x == "right":
-            starting_x_loc = self.menu.overaly_x - self.total_width - self.menu.offset_x
+            starting_x_loc = self.menu.spritesheet_width - self.total_width - self.menu.offset_x
         else:
             starting_x_loc = starting_x
             self.starting_x_type = "number"
