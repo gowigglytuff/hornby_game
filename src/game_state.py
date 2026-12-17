@@ -6,7 +6,7 @@ import feature_ghost_data_page
 from feature_ghost_data_page import PlayerGhost
 from feature_image_handling import FeatureSpritesheet
 from menu_ghosts_data_page import StatMenuGhost, SubMenuGhost, SuppliesInventoryMenuGhost, KeyInventoryMenuGhost, ConversationOptionsMenuGhost, GameActionDialogueMenuGhost, ChatMenuGhost, AcquireMenuGhost, GalleryMenuGhost, GiftGivingMenuGhost, TreasureInventoryMenuGhost, GameModeStatMenuGhost, DeveloperMenuGhost, WordsMenuGhost, DepositMenuGhost, CharacterAssemblyMenuGhost, PictureMenuGhost, BasketMenuGhost, SellerOptionsMenuGhost, SellItemMenuGhost, SellerMenuGhost, NumberSelectionMenuGhost, \
-    TextInputMenuGhost, BuilderFunctionsMenuGhost, RoomSelectMenuGhost, CharacterSpritesheetViewMenuGhost, ObjectivesCompleterList
+    TextInputMenuGhost, BuilderFunctionsMenuGhost, RoomSelectMenuGhost, CharacterSpritesheetViewMenuGhost, ObjectivesCompleterList, SelectedFeatureViewMenuGhost
 from input_manager_controller_page import *
 from definitions import Direction, Types, GameSettings, Mundane
 from position_manager_state_page import Room, Door
@@ -721,13 +721,13 @@ class MenuState(object):
                                ChatMenuGhost, GalleryMenuGhost, OutfitMenuGhost, MapMenuGhost,
                                BasketMenuGhost, PictureMenuGhost, GiftGivingMenuGhost, CharacterAssemblyMenuGhost]
 
-        self.builder_menu_load_list = [RoomSelectMenuGhost, BuilderFunctionsMenuGhost, CharacterSpritesheetViewMenuGhost, ObjectivesCompleterList]
+        self.builder_menu_load_list = [RoomSelectMenuGhost, BuilderFunctionsMenuGhost, CharacterSpritesheetViewMenuGhost, ObjectivesCompleterList, SelectedFeatureViewMenuGhost]
         self.menu_ghost_data_list = {}
         self.gs = gs_input
         self.gc = self.gs.gc  # type: GameController
         self.menu_data_list = {}
         self.static_menus_in_game = [GameActionDialogueMenuGhost.BASE, StatMenuGhost.BASE, GameModeStatMenuGhost.BASE]
-        self.static_menus_builder = [GameModeStatMenuGhost.BASE, BuilderFunctionsMenuGhost.BASE]
+        self.static_menus_builder = [GameModeStatMenuGhost.BASE, BuilderFunctionsMenuGhost.BASE, SelectedFeatureViewMenuGhost.BASE]
         self.static_menus = self.static_menus_in_game
         # self.static_menus = [GameActionDialogueMenuGhost.BASE, SpecialMenuGhost.BASE, StatMenuGhost.BASE]
         self.active_menu = []
@@ -829,9 +829,12 @@ class ObjectiveTracker(object):
                                "each some pizza": Objective(self, "each some pizza"),
                                "fly to moon": Objective(self, "fly to moon"),
                                "roll a die": Objective(self, "roll a die"),
-                               "double or nothing": Objective(self, "roll a die"),
-                               "cheat at darts": Objective(self, "roll a die"),
-                               "feel sad for a while": Objective(self, "roll a die")}
+                               "double or nothing": Objective(self, "double or nothing"),
+                               "cheat at darts": Objective(self, "cheat at darts"),
+                               "feel sad for a while": Objective(self, "feel sad for a while"),
+                               "discover evil": Objective(self, "discover evil"),
+                                "go to mall": Objective(self, "go to mall"),
+                                "bear bad news": Objective(self, "bear bad news")}
 
     def add_objective_to_dict(self, objective_name, objective_object):
         self.objective_dict[objective_name] = objective_object
@@ -851,6 +854,14 @@ class ObjectiveTracker(object):
     def return_list_of_all_objective_names(self):
         objective_names_list = list(self.objective_dict.keys())
         return objective_names_list
+
+    def implement_feature_transition(self, transition_object):
+        feature_ghost = self.gc.gs.get_feature_ghost(transition_object.attached_ghost)
+        changes_dict = transition_object.changes_dict
+        change_keys_list = changes_dict.keys()
+        for change in change_keys_list:
+            if change == "location":
+                pass
 
 
 class ConditionChecker(object):

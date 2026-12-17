@@ -111,7 +111,7 @@ class FeatureGhost(ABC):
         self.marked_for_death = False
         self.action_frequency = 1
         self.special_designation = None
-
+        self.transition_dict = {}
 
     def initiate_animation(self, animation_name):
         self.currently_animating = True
@@ -509,3 +509,11 @@ class DecoGhost(FeatureGhost):
         super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active)
         self.feature_type = Types.DECO
         self.feature_subtype = Types.DECO
+
+
+class FeatureTransition(object):
+    def __init__(self, attached_ghost, related_objective_name, changes_dict):
+        self.related_objective_name = related_objective_name
+        self.attached_ghost = attached_ghost
+        self.changes_dict = changes_dict
+        

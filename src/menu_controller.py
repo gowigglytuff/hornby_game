@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from definitions import Types, Mundane
 from input_manager_controller_page import InMenuKeyboardManager
 from menu_ghosts_data_page import StartMenuGhost, GameActionDialogueMenuGhost, SceneDialogueMenuGhost, ChatMenuGhost, SellItemMenuGhost, SellerMenuGhost, SellerOptionsMenuGhost, GiftGivingMenuGhost, ConversationOptionsMenuGhost, OutfitMenuGhost, GalleryMenuGhost, MapMenuGhost, WordsMenuGhost, GuideMenuGhost, SuppliesInventoryMenuGhost, NumberSelectionMenuGhost, StatMenuGhost, GameModeStatMenuGhost, AcquireMenuGhost, DeveloperMenuGhost, TreasureInventoryMenuGhost, DepositMenuGhost, \
-    KeyInventoryMenuGhost, BasketMenuGhost, PictureMenuGhost, CharacterAssemblyMenuGhost, SubMenuGhost, TextInputMenuGhost, RoomSelectMenuGhost, CharacterSpritesheetViewMenuGhost
+    KeyInventoryMenuGhost, BasketMenuGhost, PictureMenuGhost, CharacterAssemblyMenuGhost, SubMenuGhost, TextInputMenuGhost, RoomSelectMenuGhost, CharacterSpritesheetViewMenuGhost, SelectedFeatureViewMenuGhost
 
 if TYPE_CHECKING:
     from game_controller import Controller, BuilderController
@@ -184,6 +184,12 @@ class BuilderMenuController(MenuController):
     def __init__(self, controller):
         super().__init__(controller)
         self.controller = controller  # type: BuilderController
+
+    def set_selected_feature_view_menu_feature(self, feature_unique_name):
+        self.controller.gs.ms.get_menu_ghost(SelectedFeatureViewMenuGhost.BASE).set_current_feature(feature_unique_name)
+
+    def unset_selected_feature_view_menu_feature(self):
+        self.controller.gs.ms.get_menu_ghost(SelectedFeatureViewMenuGhost.BASE).unset_current_feature()
 
     def builder_function_menu_selection(self, item_selected):
         menu_selection = item_selected

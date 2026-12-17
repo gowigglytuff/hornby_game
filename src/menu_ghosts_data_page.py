@@ -10,7 +10,7 @@ import pygame
 from definitions import GameSettings, Types, Mundane
 from game_view import Outfit
 from menu_avatars_view_page import ListMenuAvatar, SuppliesMenuAvatar, KeyInventoryMenuAvatar, TreasuresInventoryMenuAvatar, GiftGivingMenuAvatar, AcquireMenuAvatar, SellerMenuAvatar, ChattingMenuAvatar, StatMenuAvatar, GameActionDialogueMenuAvatar, GuideMenuAvatar, GalleryMenuAvatar, NumberSelectionMenuAvatar, SubMenuAvatar, TextInputMenuAvatar, ImageMenuAvatar, BasketMenuAvatar, DeveloperMenuAvatar, CharacterAssemblyMenuAvatar, GameModeStatMenuAvatar, ClickListMenuAvatar, \
-    CharacterSpritesheetViewMenu, CheckClickListMenuAvatar, ObjectiveBuilderListMenuAvatar
+    CharacterSpritesheetViewMenu, CheckClickListMenuAvatar, ObjectiveBuilderListMenuAvatar, SelectedFeatureViewMenuAvatar
 from spritesheet import Spritesheet
 from text_input import get_input
 
@@ -2952,6 +2952,7 @@ class RoomSelectMenuGhost(MenuGhost):
         self.menu_images_list = []
         self.cursor = "-"
         self.prepare_menu_for_display(None)
+        self.setup_buttons_list()
 
     def do_option(self, choice=None):
         menu_selection = self.get_current_menu_item()
@@ -2959,7 +2960,7 @@ class RoomSelectMenuGhost(MenuGhost):
         if menu_selection == "Exit":
             self.gc.menu_controller.exit_all_menus()
         else:
-            self.gc.view_room(menu_selection)
+            self.gc.view_room(choice)
 
     def setup_buttons_list(self):
         for item in self.menu_item_list:
@@ -3034,7 +3035,7 @@ class BuilderFunctionsMenuGhost(MenuGhost):
 class ObjectivesCompleterList(MenuGhost):
     BASE = "objectives_completer_menu"
     NAME = BASE + "_ghost"
-    AVATAR = partial(ObjectiveBuilderListMenuAvatar, columns=1, rows=5)
+    AVATAR = partial(ObjectiveBuilderListMenuAvatar, columns=1, rows=8)
 
     def __init__(self, gc):
         super().__init__(gc)
@@ -3044,7 +3045,7 @@ class ObjectivesCompleterList(MenuGhost):
         self.current_page_items = []
         self.menu_check_list = ["O", "O", "O", "O", "O"]
         self.text_entry_boxes = {"objective_box_1": InstantUpdateTextEntryBoxGhost(self.gc, "objective_box_1")}
-        self.items_per_page = 5
+        self.items_per_page = 8
         self.current_page = 1
         self.total_pages = 0
         self.prepare_menu_for_display(None)
@@ -3058,29 +3059,36 @@ class ObjectivesCompleterList(MenuGhost):
         raw_items = self.gc.gs.ot.return_list_of_all_objective_names()
         for index, item in enumerate(raw_items):
             self.menu_item_list.append({"item": item, "check": "O", "true_index": index, "current_index": index})
-        self.currently_displayed_items = copy.copy(self.menu_item_list[0:5])
-        print(self.currently_displayed_items)
-        self.total_pages = math.ceil(len(self.currently_displayed_items)/self.items_per_page)
+        self.currently_displayed_items = copy.copy(self.menu_item_list)
+        self.set_total_pages()
         self.add_current_page_items(self.current_page)
+
+    def set_total_pages(self):
+        self.total_pages = math.ceil(len(self.currently_displayed_items)/self.items_per_page)
 
     def add_current_page_items(self, current_page):
         start_index = (current_page - 1) * self.items_per_page
         end_index = (current_page - 1) * self.items_per_page + self.items_per_page
         self.current_page_items = self.currently_displayed_items[start_index:end_index]
-        print(self.current_page_items)
+        list_length = len(self.current_page_items)
+        print(self.current_page_items, list_length)
+        if list_length < self.items_per_page:
+            spots_to_add = self.items_per_page - list_length
+            for index, item in enumerate(range(spots_to_add)):
+                self.current_page_items.append({"item": "-", "check": "-", "true_index": None, "current_index": spots_to_add + index})
+        print(self.current_page_items, list_length)
+
 
     def check_box(self, box_number):
-        if self.currently_displayed_items[box_number]["item"] != " ":
-            if self.currently_displayed_items[box_number]["check"] == "O":
-                self.currently_displayed_items[box_number]["check"] = "X"
-                print("ping")
-                name = self.currently_displayed_items[box_number]["item"]
+        if self.current_page_items[box_number]["item"] != "-":
+            if self.current_page_items[box_number]["check"] == "O":
+                self.current_page_items[box_number]["check"] = "X"
+                name = self.current_page_items[box_number]["item"]
                 self.gc.gs.ot.make_objective_test_complete(name)
             else:
-                self.currently_displayed_items[box_number]["check"] = "O"
-                name = self.currently_displayed_items[box_number]["item"]
+                self.current_page_items[box_number]["check"] = "O"
+                name = self.current_page_items[box_number]["item"]
                 self.gc.gs.ot.make_objective_test_incomplete(name)
-                print("bing")
 
     def do_option(self, choice=None):
         self.check_box(choice)
@@ -3094,20 +3102,39 @@ class ObjectivesCompleterList(MenuGhost):
         objective_box_1_button = ButtonGhost(self.gc, "objective_box_1", self.BASE, "set_current_text_entry_box", "objective_box_1")
         self.button_list["objective_box_1"] = objective_box_1_button
 
+        left_arrow_button = ButtonGhost(self.gc, "left_arrow", self.BASE, "cursor_left", None)
+        self.button_list["left_arrow_button"] = left_arrow_button
+
+        right_arrow_button = ButtonGhost(self.gc, "right_arrow", self.BASE, "cursor_right", None)
+        self.button_list["right_arrow_button"] = right_arrow_button
+
     def search_through_objectives(self, details):
+        self.current_page = 1
         if details == "":
             self.currently_displayed_items = copy.copy(self.menu_item_list)
+            self.add_current_page_items(self.current_page)
         else:
             items_that_fit_criteria = []
             for index, item in enumerate(self.menu_item_list):
                 if details in item["item"]:
                     items_that_fit_criteria.append(item)
             self.currently_displayed_items = items_that_fit_criteria
-            list_length = len(self.currently_displayed_items)
-            if list_length < self.items_per_page:
-                spots_to_add = self.items_per_page-list_length
-                for index, item in enumerate(range(spots_to_add)):
-                    self.currently_displayed_items.append({"item": "-", "check": "-", "true_index": None, "current_index": spots_to_add + index})
+        self.add_current_page_items(self.current_page)
+        self.set_total_pages()
+
+    def cursor_left(self, details=None):
+        if self.current_page > 1:
+            self.current_page -= 1
+            self.add_current_page_items(self.current_page)
+        else:
+            pass
+
+    def cursor_right(self, details=None):
+        if self.current_page < self.total_pages:
+            self.current_page += 1
+            self.add_current_page_items(self.current_page)
+        else:
+            pass
 
     def generate_menu_information_package(self):
         source = self.get_menu_items_to_display().copy()
@@ -3117,13 +3144,13 @@ class ObjectivesCompleterList(MenuGhost):
 
         # setting up parts selection list
         text_list_passes = []
-        for index, item in enumerate(self.currently_displayed_items):
+        for index, item in enumerate(self.current_page_items):
             passer = ComponentPass(item["item"], str(index) + "_button")
             text_list_passes.append(passer)
 
         # checks pass list
         checks_list_passes = []
-        for index, item in enumerate(self.currently_displayed_items):
+        for index, item in enumerate(self.current_page_items):
             passer = ComponentPass(item["check"], str(index) + "_button")
             checks_list_passes.append(passer)
 
@@ -3138,7 +3165,7 @@ class ObjectivesCompleterList(MenuGhost):
             text_boxes_passes.append(passer_box)
 
         left_arrow = ComponentPass("<", "left_arrow_button")
-        right_arrow = ComponentPass(">", "left_arrow_button")
+        right_arrow = ComponentPass(">", "right_arrow_button")
         arrows_list_passes = [left_arrow, right_arrow]
 
         menu_specific = {"items_passes": text_list_passes,
@@ -3259,6 +3286,55 @@ class CharacterSpritesheetViewMenuGhost(MenuGhost):
             self.currently_selected_spritesheet = 0
 
 
+class SelectedFeatureViewMenuGhost(MenuGhost):
+    BASE = "selected_feature_view_menu"
+    NAME = BASE + "_ghost"
+    AVATAR = SelectedFeatureViewMenuAvatar
+
+    def __init__(self, gc):
+        super().__init__(gc)
+        self.menu_header = None
+        self.menu_type = Types.BASE
+        self.menu_item_list = []
+        self.menu_images_list = []
+        self.cursor = None
+        self.shifts = 0
+        self.max_displayed_items = 14
+        self.currently_displayed_items = []
+        self.selected_feature_unique_name = None
+        self.selected_feature_display_image = None
+        self.prepare_menu_for_display(None)
+
+    def set_current_feature(self, feature_unique_name):
+        feature_avatar = self.gc.gs.gv.get_feature_avatar(feature_unique_name)
+        self.selected_feature_display_image = copy.copy(feature_avatar.spritesheet).get_image(0, 0)
+
+    def unset_current_feature(self):
+        self.selected_feature_unique_name = None
+        empty_box = pygame.Surface((32, 48))
+        empty_box.fill((0, 0, 0))
+        self.selected_feature_display_image = empty_box
+
+    def prepare_menu_for_display(self, details):
+        empty_box = pygame.Surface((32, 48))
+        empty_box.fill((0, 0, 0))
+        self.selected_feature_display_image = empty_box
+
+    def generate_menu_information_package(self):
+        cursor_at = self.cursor_at
+        cursor_image = self.cursor
+        text_display_list = []
+
+        # setting up parts selection list
+        spritesheet_image_pass = [ComponentPass(self.selected_feature_display_image, None)]
+
+        menu_specific = {"spritesheet_passes": spritesheet_image_pass}
+
+        menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
+        return menu_information
+
+
 class TextEntryBoxGhost(object):
     def __init__(self, gc, name):
         self.gc = gc
@@ -3313,6 +3389,7 @@ class InstantUpdateTextEntryBoxGhost(TextEntryBoxGhost):
     def __init__(self, gc, name):
         super().__init__(gc, name)
         self.type = "instant"
+
 
 class ButtonGhost(object):
     def __init__(self, gc, name, menu_name, press_function, details):

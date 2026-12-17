@@ -12,7 +12,7 @@ from input_manager_controller_page import *
 from definitions import Direction, Types, GameSettings, Mundane
 from menu_controller import MenuController, InGameMenuController, BuilderMenuController
 from menu_ghosts_data_page import ConversationOptionsMenuGhost, StatMenuGhost, AcquireMenuGhost, SubMenuGhost, NumberSelectionMenuGhost, KeyInventoryMenuGhost, SuppliesInventoryMenuGhost, GameActionDialogueMenuGhost, ChatMenuGhost, MapMenuGhost, GalleryMenuGhost, PictureMenuGhost, GiftGivingMenuGhost, GuideMenuGhost, TreasureInventoryMenuGhost, WordsMenuGhost, TextInputMenuGhost, SellerMenuGhost, SellerOptionsMenuGhost, BasketMenuGhost, DepositMenuGhost, SellItemMenuGhost, DeveloperMenuGhost, \
-    RoomSelectMenuGhost, CharacterAssemblyMenuGhost, GameModeStatMenuGhost
+    RoomSelectMenuGhost, CharacterAssemblyMenuGhost, GameModeStatMenuGhost, SelectedFeatureViewMenuGhost
 from position_manager_state_page import Room, PositionManager
 from game_state import GameState, GameData
 from game_view import GameView, OutfitManager
@@ -1661,14 +1661,14 @@ class BuilderController(Controller):
         if click_out_of_menu:
             active_menu = self.gs.ms.get_active_menu()
             self.menu_controller.exit_menu(active_menu.BASE)
+
+        if selected_menu:
+            selected_menu_ghost = self.game.gs.ms.get_menu_ghost(selected_menu)
+            if selected_button:
+                self.menu_controller.push_menu_button(selected_button, selected_menu_ghost)
         else:
-            if selected_menu:
-                selected_menu_ghost = self.game.gs.ms.get_menu_ghost(selected_menu)
-                if selected_button:
-                    self.menu_controller.push_menu_button(selected_button, selected_menu_ghost)
-            else:
-                if selected_room:
-                    self.determine_map_click_action(selected_room, mouse_tile_tuple[0], mouse_tile_tuple[1])
+            if selected_room:
+                self.determine_map_click_action(selected_room, mouse_tile_tuple[0], mouse_tile_tuple[1])
 
     def check_for_click_out_of_menu(self, selected_menu):
         click_out_of_menu = False
@@ -1696,28 +1696,48 @@ class LevelBuilder(object):
         self.selected_feature = None
 
     def select_feature(self, feature_name):
+        self.controller.menu_controller.set_selected_feature_view_menu_feature(feature_name)
         self.selected_feature = feature_name
 
     def get_selected_feature(self):
         return self.selected_feature
 
     def selected_feature_drop(self, selected_room_name, tile_x, tile_y):
-        feature_ghost = self.controller.gs.get_feature_ghost(self.get_selected_feature())
-        feature_avatar = self.controller.gs.gv.get_feature_avatar(self.get_selected_feature())
-        current_room = self.controller.gs.get_room(self.controller.gs.get_feature_ghost(self.get_selected_feature()).current_room)
-        selected_room = self.controller.gs.get_room(selected_room_name)
-        self.controller.position_manager.move_ghost(feature_ghost, current_room, selected_room, tile_x, tile_y)
+        self.move_whole_feature_to_new_tile_and_room(selected_room_name, tile_x, tile_y, self.get_selected_feature())
+        self.controller.menu_controller.unset_selected_feature_view_menu_feature()
+        # feature_ghost = self.controller.gs.get_feature_ghost(self.get_selected_feature())
+        # feature_avatar = self.controller.gs.gv.get_feature_avatar(self.get_selected_feature())
+        # feature_current_room = self.controller.gs.get_room(self.controller.gs.get_feature_ghost(self.get_selected_feature()).current_room)
+        # selected_room = self.controller.gs.get_room(selected_room_name)
+        # self.controller.position_manager.move_ghost(feature_ghost, feature_current_room, selected_room, tile_x, tile_y)
+        # self.controller.gs.gv.move_avatar_to_chosen_tile(feature_avatar, tile_x, tile_y)
+        # feature_ghost.update_spawn_manually(selected_room_name, tile_x, tile_y)
+        # feature_ghost.current_room = selected_room.room_name
+        # self.controller.gs.gv.refresh_drawables()
+        # self.selected_feature = None
+
+    def move_whole_feature_to_new_tile_and_room(self, selected_room_name, tile_x, tile_y, feature_unique_name):
+        feature_ghost = self.controller.gs.get_feature_ghost(feature_unique_name)
+        feature_avatar = self.controller.gs.gv.get_feature_avatar(feature_unique_name)
+        current_room = self.controller.gs.get_room(self.controller.gs.get_feature_ghost(feature_unique_name).current_room)
+        if selected_room_name is None:
+            self.controller.position_manager.move_ghost(feature_ghost, current_room, current_room, tile_x, tile_y)
+            feature_ghost.update_spawn_manually(current_room, tile_x, tile_y)
+        else:
+            selected_room = self.controller.gs.get_room(selected_room_name)
+            self.controller.position_manager.move_ghost(feature_ghost, current_room, selected_room, tile_x, tile_y)
+            feature_ghost.update_spawn_manually(selected_room_name, tile_x, tile_y)
+            feature_ghost.current_room = selected_room.room_name
         self.controller.gs.gv.move_avatar_to_chosen_tile(feature_avatar, tile_x, tile_y)
-        feature_ghost.update_spawn_manually(selected_room_name, tile_x, tile_y)
+        self.controller.gs.gv.refresh_drawables()
         self.selected_feature = None
 
     def act_on_map_click(self, selected_room, tile_x, tile_y):
-        chosen_feature = self.fetch_feature_from_mouse_click(selected_room, tile_x, tile_y)
-
         if self.selected_feature:
             self.selected_feature_drop(selected_room, tile_x, tile_y)
 
         else:
+            chosen_feature = self.fetch_feature_from_mouse_click(selected_room, tile_x, tile_y)
             if chosen_feature:
                 self.select_feature(chosen_feature)
                 print("selected: " + chosen_feature)

@@ -106,7 +106,6 @@ class BaseMenuAvatar(object):
 
     def assign_list_of_images_to_group_cage(self, group_name, image_list):
         group = self.cage_group_dict[group_name]
-        print(group_name)
         group.assign_list_of_images_to_cage(image_list)
 
     def fill_out_menu_info(self):
@@ -378,12 +377,12 @@ class ObjectiveBuilderListMenuAvatar(CheckClickListMenuAvatar):
     def __init__(self, gc, name, columns, rows):
         super().__init__(gc, name, columns, rows)
 
-        self.menu_display_details = {"default_width": 40, "default_height": 53, "align_x": "left", "align_y": "bottom", "coordinates": [0, 0]}
+        self.menu_display_details = {"default_width": 50, "default_height": 63, "align_x": "left", "align_y": "bottom", "coordinates": [0, 0]}
         self.fill_out_menu_info()
         self.cage_group_dict = {"items_group": ComponentCageGroup(self.gc, self, "items_group", columns, 140, 0, rows, 15, 15, 45, 45, [], "left"),
                                 "checks_group": ComponentCageGroup(self.gc, self, "checks_group", columns, 15, 0, rows, 15, 15, "left", 45, [], "left"),
                                 "button_group": ComponentCageGroup(self.gc, self, "button_group", 1, 140, 0, 1, 15, 0, "center", 15, [], "center"),
-                                "textbox_group": ComponentCageGroup(self.gc, self, "textbox_group", 1, 200, 0, 1, 30, 0, "center", 200, [], "center"),
+                                "textbox_group": ComponentCageGroup(self.gc, self, "textbox_group", 1, 200, 0, 1, 30, 0, "center", 280, [], "center"),
                                 "arrows_group": ComponentCageGroup(self.gc, self, "arrows_group", 2, 15, 145, 1, 15, 0, "center", 15, [], "center")}
 
 
@@ -1118,6 +1117,39 @@ class CharacterSpritesheetViewMenu(BaseMenuAvatar):
         complete_group = self.return_cage_group_images(image_pass_related_group_name)
         return complete_group
 
+
+class SelectedFeatureViewMenuAvatar(BaseMenuAvatar):
+    NAME = "selected_feature_view_menu_avatar"
+
+    def __init__(self, gc, name):
+        super().__init__(gc, name)
+
+        self.menu_display_details = {"default_width": 25, "default_height": 35, "align_x": "right", "align_y": "top", "coordinates": [0, 0]}
+        self.fill_out_menu_info()
+        # self.cage_group_dict = {"name_group": ComponentCageGroup(self.gc, self, "name_group", 1, 100, 0, 1, 20, 0, "center", 15, [], "center"),
+        #                         "spritesheet_group": ComponentCageGroup(self.gc, self, "spritesheet_group", 1, 128, 0, 1, 192, 0, "center", 45, [], "center"),
+        #                         "functions_group": ComponentCageGroup(self.gc, self, "functions_group", 2, 70, 0, 1, 20, 0, "center", 250, [], "center"),
+        #                         "arrows_group": ComponentCageGroup(self.gc, self, "arrows_group", 2, 10, 120, 1, 10, 0, "center", 15, [], "center")}
+        self.cage_group_dict = {"spritesheet_group": ComponentCageGroup(self.gc, self, "spritesheet_group", 1, 128, 0, 1, 192, 0, "center", 45, [], "center")}
+
+    def get_menu_text_drawing_instructions(self, menu_info):
+        menu_info = menu_info
+
+        final_menu_text = []
+        for item in menu_info.menu_specific_details_dict.keys():
+            completed_group = self.take_passes_and_assign_to_group(menu_info, item)
+            final_menu_text = final_menu_text + completed_group
+
+        self.final_menu_text = final_menu_text
+
+        return final_menu_text
+
+    def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
+        image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
+        image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
+        self.process_text_pass_list(image_pass, image_pass_related_group_name)
+        complete_group = self.return_cage_group_images(image_pass_related_group_name)
+        return complete_group
 
 class TextEntryBoxAvatar(object):
     def __init__(self, gv, name, x_image, y_image):

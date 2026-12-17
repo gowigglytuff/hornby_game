@@ -5,7 +5,7 @@ import pygame
 
 from feature_avatar_view_page import PlayerAvatar, JayAvatar
 from definitions import Direction, Types, GameSettings, Mundane
-from feature_ghost_data_page import PlayerGhost, JayGhost
+from feature_ghost_data_page import PlayerGhost, JayGhost, FeatureTransition
 
 from item_page import *
 from input_manager_controller_page import InGameKeyboardManager, InMenuKeyboardManager, InSceneKeyboardManager, GhostEyeKeyboardManager, BuilderKeyboardManager, InTextBoxKeyboardManager
@@ -168,6 +168,7 @@ def install_all_data(gc, bc, gs):
         feature_ghost_object.active = True
         feature_ghost_object.spawn_room = "Staging_Area"
         feature_ghost_object.current_room = "Staging_Area"
+        feature_ghost_object.transition_dict = {"throw a ball": FeatureTransition(feature_ghost_object.unique_name, "throw a ball", {"location": (1, 1)})}
         gs.add_feature_ghost(unique_name, feature_ghost_object)
         gs.current_player_unique_name = unique_name
 
