@@ -149,20 +149,24 @@ class PositionManager(object):
         feature_ghost = feature
         current_x = copy.copy(feature_ghost.x)
         current_y = copy.copy(feature_ghost.y)
-
-        # empty old cube
         current_room_object = current_room
         target_room_object = target_room
-        current_cube = current_room_object.access_cube(current_x, current_y)
-        current_cube.empty_cube()
+
+        # empty old cubes
+        for tile_x in range(feature_ghost.base_size_x):
+            for tile_y in range(feature_ghost.base_size_y):
+                current_cube = current_room_object.access_cube(current_x + tile_x, current_y - tile_y)
+                current_cube.empty_cube()
 
         # update feature coords
         feature_ghost.x = target_x
         feature_ghost.y = target_y
 
-        #fill new cupe
-        new_cube = target_room_object.access_cube(target_x, target_y)
-        new_cube.fill_cube(feature_ghost.unique_name, feature_ghost.species, feature_ghost.feature_subtype)
+        #fill new cupes
+        for tile_x in range(feature_ghost.base_size_x):
+            for tile_y in range(feature_ghost.base_size_y):
+                new_cube = target_room_object.access_cube(target_x + tile_x, target_y - tile_y)
+                new_cube.fill_cube(feature_ghost.unique_name, feature_ghost.species, feature_ghost.feature_subtype)
 
         if feature_ghost.special_designation == "Player":
             target_tile_elevation = self.get_tile_elevation(target_room_object.room_name, target_x, target_y)

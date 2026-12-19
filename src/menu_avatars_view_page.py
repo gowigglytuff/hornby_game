@@ -1124,10 +1124,10 @@ class SelectedFeatureViewMenuAvatar(BaseMenuAvatar):
     def __init__(self, gc, name):
         super().__init__(gc, name)
 
-        self.menu_display_details = {"default_width": 45, "default_height": 40, "align_x": "right", "align_y": "top", "coordinates": [0, 0]}
+        self.menu_display_details = {"default_width": 60, "default_height": 60, "align_x": "right", "align_y": "top", "coordinates": [0, 0]}
         self.fill_out_menu_info()
-        self.cage_group_dict = {"spritesheet_group": ComponentCageGroup(self.gc, self, "spritesheet_group", 1, 32, 0, 1, 48, 0, 45, 75, [], "center"),
-                                "functions_group": ComponentCageGroup(self.gc, self, "functions_group", 1, 100, 15, 6, 15, 15, "right", 15, [], "center")}
+        self.cage_group_dict = {"spritesheet_group": ComponentCageGroup(self.gc, self, "spritesheet_group", 1, 128, 0, 1, 192, 0, 30, 50, [], "center", "center"),
+                                "functions_group": ComponentCageGroup(self.gc, self, "functions_group", 1, 100, 15, 6, 15, 20, "right", 50, [], "center")}
 
     def get_menu_text_drawing_instructions(self, menu_info):
         menu_info = menu_info
@@ -1147,6 +1147,49 @@ class SelectedFeatureViewMenuAvatar(BaseMenuAvatar):
         self.process_text_pass_list(image_pass, image_pass_related_group_name)
         complete_group = self.return_cage_group_images(image_pass_related_group_name)
         return complete_group
+
+
+class SpritesheetChooserMenuAvatar(BaseMenuAvatar):
+    NAME = "spritesheet_chooser_menu_avatar"
+
+    def __init__(self, gc, name):
+        super().__init__(gc, name)
+
+        self.menu_display_details = {"default_width": 35, "default_height": 55, "align_x": "center", "align_y": "center", "coordinates": [0, 0]}
+        self.fill_out_menu_info()
+        self.cage_group_dict = {"name_group": ComponentCageGroup(self.gc, self, "name_group", 1, 100, 0, 1, 20, 0, "center", 15, [], "center"),
+                                "spritesheet_group": ComponentCageGroup(self.gc, self, "spritesheet_group", 1, 128, 0, 1, 192, 0, "center", 45, [], "center"),
+                                "functions_group": ComponentCageGroup(self.gc, self, "functions_group", 2, 70, 0, 1, 20, 0, "center", 250, [], "center"),
+                                "arrows_group": ComponentCageGroup(self.gc, self, "arrows_group", 2, 10, 120, 1, 10, 0, "center", 15, [], "center")}
+
+    def get_menu_text_drawing_instructions(self, menu_info):
+        menu_info = menu_info
+
+        final_menu_text = []
+        for item in menu_info.menu_specific_details_dict.keys():
+            completed_group = self.take_passes_and_assign_to_group(menu_info, item)
+            final_menu_text = final_menu_text + completed_group
+
+        self.final_menu_text = final_menu_text
+
+        return final_menu_text
+
+    def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
+        image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
+        image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
+        self.process_text_pass_list(image_pass, image_pass_related_group_name)
+        complete_group = self.return_cage_group_images(image_pass_related_group_name)
+        return complete_group
+
+    def update_for_display(self, information_from_ghost, master_menu_display_details):
+        # menu_x, menu_y = self.determine_menu_size(information_from_ghost.text_display_list)
+        # self.menu_display_details["default_width"] = menu_x
+        # self.menu_display_details["default_height"] = menu_y
+        # spritesheet_width = menu_x * GameSettings.MENUSEGMENTSIZE
+        self.menu_display_details["align_x"] = master_menu_display_details["coordinates"][0] - self.spritesheet_width - 5
+        self.menu_display_details["align_y"] = master_menu_display_details["coordinates"][1]
+        self.menu_display_details["coordinates"][0] = master_menu_display_details["coordinates"][0] - self.spritesheet_width - 5
+        self.menu_display_details["coordinates"][1] = master_menu_display_details["coordinates"][1]
 
 class TextEntryBoxAvatar(object):
     def __init__(self, gv, name, x_image, y_image):
@@ -1203,8 +1246,12 @@ class ComponentCage(object):
         if image.get_width() < self.x_size:
             used_width = image.get_width()
 
-        source_rect = (0, 0, used_width, self.y_size)
-        trimmed_image = pygame.Surface((used_width, self.y_size), pygame.SRCALPHA)
+        used_height = self.y_size
+        if image.get_height() < self.y_size:
+            used_height = image.get_height()
+
+        source_rect = (0, 0, used_width, used_height)
+        trimmed_image = pygame.Surface((used_width, used_height), pygame.SRCALPHA)
         trimmed_image.blit(image, (0, 0), source_rect)
         self.cage_image = trimmed_image
 
@@ -1215,7 +1262,7 @@ class ComponentCage(object):
 
 
 class ComponentCageGroup(object):
-    def __init__(self, gc, menu, group_name, column_count, column_size, column_spacing, row_count, row_size, row_spacing, starting_x, starting_y, text_list, align_in_cage):
+    def __init__(self, gc, menu, group_name, column_count, column_size, column_spacing, row_count, row_size, row_spacing, starting_x, starting_y, text_list, align_in_cage_x, align_in_cage_y=None):
         self.gc = gc
         self.total_height = None
         self.total_width = None
@@ -1230,8 +1277,9 @@ class ComponentCageGroup(object):
         self.column_count = column_count
         self.cage_list = self.create_cage_grid()
         self.set_total_group_height_width()
+        self.align_in_cage_x = align_in_cage_x
+        self.align_in_cage_y = align_in_cage_y
         self.starting_y = self.set_starting_y(starting_y)
-        self.align_in_cage = align_in_cage
         self.starting_x = self.set_starting_x(starting_x)
 
     def set_starting_x(self, starting_x):
@@ -1252,7 +1300,7 @@ class ComponentCageGroup(object):
         elif starting_y == "top":
             starting_y_loc = self.menu.offset_y
         elif starting_y == "bottom":
-            starting_y_loc = self.menu.overaly_y - self.total_height - self.menu.offset_y
+            starting_y_loc = self.menu.spritesheet_height - self.total_height - self.menu.offset_y
         else:
             starting_y_loc = starting_y
             self.starting_y_type = "number"
@@ -1280,8 +1328,14 @@ class ComponentCageGroup(object):
         # getting the relative_x of the relevant cage, using that to determine where to draw the new image and updating the assigned_x (which determines where the image gets drawn)
         rel_x = self.cage_list[(image_x - 1, image_y - 1)]["relative_x"]
         new_assigned_x = rel_x
-        if self.align_in_cage == "center":
+
+        rel_y = self.cage_list[(image_x - 1, image_y - 1)]["relative_y"]
+        new_assigned_y = rel_y
+        if self.align_in_cage_x == "center":
             new_assigned_x = rel_x + self.get_assigned_x_offset(cage_object.cage_image.get_width())
+        if self.align_in_cage_y == "center":
+            new_assigned_y = rel_y + self.get_assigned_y_offset(cage_object.cage_image.get_height())
+        self.cage_list[(image_x - 1, image_y - 1)]["assigned_y"] = new_assigned_y
         self.cage_list[(image_x - 1, image_y - 1)]["assigned_x"] = new_assigned_x
 
     def get_assigned_x_offset(self, surface_size_x):
@@ -1291,6 +1345,14 @@ class ComponentCageGroup(object):
             offset_x = 0
 
         return offset_x
+
+    def get_assigned_y_offset(self, surface_size_y):
+        if surface_size_y < self.row_size:
+            offset_y = (self.row_size - surface_size_y)/2
+        else:
+            offset_y = 0
+
+        return offset_y
 
     def assign_list_of_images_to_cage(self, image_list):
         counter_c = 0

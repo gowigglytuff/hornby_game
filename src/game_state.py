@@ -6,7 +6,7 @@ import feature_ghost_data_page
 from feature_ghost_data_page import PlayerGhost
 from feature_image_handling import FeatureSpritesheet
 from menu_ghosts_data_page import StatMenuGhost, SubMenuGhost, SuppliesInventoryMenuGhost, KeyInventoryMenuGhost, ConversationOptionsMenuGhost, GameActionDialogueMenuGhost, ChatMenuGhost, AcquireMenuGhost, GalleryMenuGhost, GiftGivingMenuGhost, TreasureInventoryMenuGhost, GameModeStatMenuGhost, DeveloperMenuGhost, WordsMenuGhost, DepositMenuGhost, CharacterAssemblyMenuGhost, PictureMenuGhost, BasketMenuGhost, SellerOptionsMenuGhost, SellItemMenuGhost, SellerMenuGhost, NumberSelectionMenuGhost, \
-    TextInputMenuGhost, BuilderFunctionsMenuGhost, RoomSelectMenuGhost, CharacterSpritesheetViewMenuGhost, ObjectivesCompleterList, SelectedFeatureViewMenuGhost
+    TextInputMenuGhost, BuilderFunctionsMenuGhost, RoomSelectMenuGhost, CharacterSpritesheetViewMenuGhost, ObjectivesCompleterList, SelectedFeatureViewMenuGhost, SpritesheetChooserMenuGhost
 from input_manager_controller_page import *
 from definitions import Direction, Types, GameSettings, Mundane
 from position_manager_state_page import Room, Door
@@ -721,7 +721,7 @@ class MenuState(object):
                                ChatMenuGhost, GalleryMenuGhost, OutfitMenuGhost, MapMenuGhost,
                                BasketMenuGhost, PictureMenuGhost, GiftGivingMenuGhost, CharacterAssemblyMenuGhost]
 
-        self.builder_menu_load_list = [RoomSelectMenuGhost, BuilderFunctionsMenuGhost, CharacterSpritesheetViewMenuGhost, ObjectivesCompleterList, SelectedFeatureViewMenuGhost]
+        self.builder_menu_load_list = [RoomSelectMenuGhost, BuilderFunctionsMenuGhost, CharacterSpritesheetViewMenuGhost, ObjectivesCompleterList, SelectedFeatureViewMenuGhost, SpritesheetChooserMenuGhost]
         self.menu_ghost_data_list = {}
         self.gs = gs_input
         self.gc = self.gs.gc  # type: GameController

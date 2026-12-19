@@ -86,6 +86,9 @@ class FeatureAvatar(object):
         self.special_designation = None
         self.drawing_priority = 2
         self.feature_type = Types.DEFAULT
+        self.spritesheet = None
+        self.spritesheet_name = None
+        self.face_image = None
         self.character_frame_x = 24
         self.character_frame_y = 36
         self.current_image_x = 0
@@ -134,14 +137,22 @@ class FeatureAvatar(object):
         self.currently_animating = False
         self.current_animation = None
 
-    def run_setup(self, base_size_x, base_size_y, spritesheet_file_name):
-        self.spritesheet = Spritesheet(self.species + "_base_spritesheet", "assets/spritesheets/feature_spritesheets/" + spritesheet_file_name +"/" + self.species + "_spritesheet.png", self.character_frame_x, self.character_frame_y)
+    def set_spritesheet(self, spritesheet_file, sheet_name=None):
+        if sheet_name:
+            spritesheet_name = sheet_name
+        else:
+            spritesheet_name = self.species
+        self.spritesheet = Spritesheet(self.species + "_base_spritesheet", "assets/spritesheets/feature_spritesheets/" + spritesheet_file +"/" + spritesheet_name + "_spritesheet.png", self.character_frame_x, self.character_frame_y)
+        self.spritesheet_name = spritesheet_name
         self.set_currently_selected_image()
+        self.face_image = self.get_face_image()
+
+    def run_setup(self, base_size_x, base_size_y, spritesheet_file_name):
+        self.set_spritesheet(spritesheet_file_name)
         # self.image_offset_y = self.character_frame_y - GameSettings.TILESIZE*3/4 - (base_size_y * GameSettings.TILESIZE - GameSettings.TILESIZE)
         basic_y_offset = GameSettings.TILESIZE - GameSettings.TILESIZE*2/4 + GameSettings.TILESIZE*1/4
         self.image_offset_y = basic_y_offset + ((base_size_y - 1) * GameSettings.TILESIZE)
         self.image_offset_x = (base_size_x*GameSettings.TILESIZE - self.character_frame_x)/2
-        self.face_image = self.get_face_image()
         self.face_feature(self.spawn_facing)
 
     def get_face_image(self):

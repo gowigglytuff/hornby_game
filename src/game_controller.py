@@ -176,10 +176,10 @@ class GameEvents(object):
             self.gc.close_game()
 
         elif event.type in [pygame.KEYDOWN, pygame.KEYUP]:
-            self.gc.game.active_keyboard_manager.parse_key_input(event.type, event.key)
+            self.gc.game.active_keyboard_manager.parse_key_input(event.type, event.key, event)
 
         elif event.type in [pygame.MOUSEBUTTONDOWN]:
-            self.gc.game.active_keyboard_manager.parse_key_input(event.type, pygame.mouse.get_pos())
+            self.gc.game.active_keyboard_manager.parse_key_input(event.type, pygame.mouse.get_pos(), event)
 
         if self.gc.scene_manager.waiting_for_response == False:
             if event.type in self.timer_list:
@@ -259,11 +259,11 @@ class Controller(object):
                        "room_size_y": room_object.total_plots_y * room_object.plot_size_y * GameSettings.TILESIZE}
         return room_layout
 
-    def act_on_mouse_click(self, mouse_click):
+    def act_on_mouse_click(self, mouse_click, button):
         # self.fetch_feature_from_mouse_click(mouse_click)
         mouse_x = mouse_click[0]
         mouse_y = mouse_click[1]
-        self.screen_layout.check_mouse_selection(mouse_x, mouse_y)
+        self.screen_layout.check_mouse_selection(mouse_x, mouse_y, button)
 
     def enter_builder_mode(self):
         self.game.bc.enter_builder_mode()
@@ -1657,18 +1657,34 @@ class BuilderController(Controller):
         selected_button = results_dict["selected_button"]
         selected_room = results_dict["selected_room"]
         mouse_tile_tuple = results_dict["mouse_tile_tuple"]
+        mouse_side = results_dict["mouse_side"]
+
+
         click_out_of_menu = self.check_for_click_out_of_menu(selected_menu)
         if click_out_of_menu:
             active_menu = self.gs.ms.get_active_menu()
             self.menu_controller.exit_menu(active_menu.BASE)
 
-        if selected_menu:
-            selected_menu_ghost = self.game.gs.ms.get_menu_ghost(selected_menu)
-            if selected_button:
-                self.menu_controller.push_menu_button(selected_button, selected_menu_ghost)
-        else:
-            if selected_room:
-                self.determine_map_click_action(selected_room, mouse_tile_tuple[0], mouse_tile_tuple[1])
+        # left mouse button
+        if mouse_side == 1:
+            if selected_menu:
+                selected_menu_ghost = self.game.gs.ms.get_menu_ghost(selected_menu)
+                if selected_button:
+                    self.menu_controller.push_menu_button(selected_button, selected_menu_ghost)
+            else:
+                if selected_room:
+                    self.determine_map_click_action(selected_room, mouse_tile_tuple[0], mouse_tile_tuple[1])
+        #right mouse button
+        elif mouse_side == 3:
+            if selected_menu:
+                # selected_menu_ghost = self.game.gs.ms.get_menu_ghost(selected_menu)
+                # if selected_button:
+                #     self.menu_controller.push_menu_button(selected_button, selected_menu_ghost)
+                pass
+            else:
+                if selected_room:
+                    self.determine_map_right_click_action(selected_room, mouse_tile_tuple[0], mouse_tile_tuple[1])
+
 
     def check_for_click_out_of_menu(self, selected_menu):
         click_out_of_menu = False
@@ -1681,6 +1697,9 @@ class BuilderController(Controller):
 
     def determine_map_click_action(self, selected_room, tile_x, tile_y):
         self.lb.act_on_map_click(selected_room, tile_x, tile_y)
+
+    def determine_map_right_click_action(self, selected_room, tile_x, tile_y):
+        self.lb.act_on_map_right_click(selected_room, tile_x, tile_y)
 
     def get_current_room_layout(self):
         room_object = self.gs.get_current_view_room()
@@ -1698,23 +1717,49 @@ class LevelBuilder(object):
     def select_feature(self, feature_name):
         self.controller.menu_controller.set_selected_feature_view_menu_feature(feature_name)
         self.selected_feature = feature_name
+        selected_feature_ghost = self.controller.gs.get_feature_ghost(self.selected_feature)
+        self.controller.gs.gv.set_mouse_hover_image_selected(selected_feature_ghost.base_size_x, selected_feature_ghost.base_size_y)
 
     def get_selected_feature(self):
         return self.selected_feature
 
+    def check_if_can_drop_feature(self, selected_room_name, tile_x, tile_y):
+        selected_feature_ghost = self.controller.gs.get_feature_ghost(self.selected_feature)
+
+
+        # other feature test
+        no_existing_feature = True
+        for space_x in range(selected_feature_ghost.base_size_x):
+            for space_y in range(selected_feature_ghost.base_size_y):
+                feature_check = self.fetch_feature_from_mouse_click(selected_room_name, tile_x + space_x, tile_y - space_y)
+                if feature_check:
+                    if feature_check != self.selected_feature:
+                        no_existing_feature = False
+
+        # elevation test
+        elevation_all_same = True
+        elevation_base = self.controller.position_manager.get_tile_elevation(selected_room_name, tile_x, tile_y)
+        for space_x in range(selected_feature_ghost.base_size_x):
+            for space_y in range(selected_feature_ghost.base_size_y):
+                new_elevation = self.controller.position_manager.get_tile_elevation(selected_room_name, tile_x + space_x, tile_y - space_y)
+                if new_elevation != elevation_base:
+                    elevation_all_same = False
+
+        if no_existing_feature and elevation_all_same:
+            can_drop = True
+        else:
+            can_drop = False
+        return can_drop
+
+    def deselect_feature(self):
+        self.controller.menu_controller.unset_selected_feature_view_menu_feature()
+        self.selected_feature = None
+        self.controller.gs.gv.set_mouse_hover_to_default()
+
     def selected_feature_drop(self, selected_room_name, tile_x, tile_y):
         self.move_whole_feature_to_new_tile_and_room(selected_room_name, tile_x, tile_y, self.get_selected_feature())
         self.controller.menu_controller.unset_selected_feature_view_menu_feature()
-        # feature_ghost = self.controller.gs.get_feature_ghost(self.get_selected_feature())
-        # feature_avatar = self.controller.gs.gv.get_feature_avatar(self.get_selected_feature())
-        # feature_current_room = self.controller.gs.get_room(self.controller.gs.get_feature_ghost(self.get_selected_feature()).current_room)
-        # selected_room = self.controller.gs.get_room(selected_room_name)
-        # self.controller.position_manager.move_ghost(feature_ghost, feature_current_room, selected_room, tile_x, tile_y)
-        # self.controller.gs.gv.move_avatar_to_chosen_tile(feature_avatar, tile_x, tile_y)
-        # feature_ghost.update_spawn_manually(selected_room_name, tile_x, tile_y)
-        # feature_ghost.current_room = selected_room.room_name
-        # self.controller.gs.gv.refresh_drawables()
-        # self.selected_feature = None
+        self.controller.gs.gv.set_mouse_hover_to_default()
 
     def move_whole_feature_to_new_tile_and_room(self, selected_room_name, tile_x, tile_y, feature_unique_name):
         feature_ghost = self.controller.gs.get_feature_ghost(feature_unique_name)
@@ -1734,13 +1779,18 @@ class LevelBuilder(object):
 
     def act_on_map_click(self, selected_room, tile_x, tile_y):
         if self.selected_feature:
-            self.selected_feature_drop(selected_room, tile_x, tile_y)
+            if self.check_if_can_drop_feature(selected_room, tile_x, tile_y):
+                self.selected_feature_drop(selected_room, tile_x, tile_y)
 
         else:
             chosen_feature = self.fetch_feature_from_mouse_click(selected_room, tile_x, tile_y)
             if chosen_feature:
                 self.select_feature(chosen_feature)
                 print("selected: " + chosen_feature)
+
+    def act_on_map_right_click(self, selected_room, tile_x, tile_y):
+        if self.selected_feature:
+            self.deselect_feature()
 
     def fetch_feature_from_mouse_click(self, selected_room_name, tile_x, tile_y):
         chosen_feature = None

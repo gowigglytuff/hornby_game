@@ -14,19 +14,11 @@ if TYPE_CHECKING:
     from game_controller import GameController, BuilderController, Controller, DelayedProck, SceneStep
 
 
-class MouseManager(object):
-    def __init__(self, gc):
-        self.gc = gc  # type: Controller
-
-    def parse_key_input(self, event_type):
-        pass
-
-
 class KeyboardManager(object):
     def __init__(self, gc):
         self.gc = gc  # type: Controller
 
-    def parse_key_input(self, event_type, key):
+    def parse_key_input(self, event_type, key, event):
         if event_type == pygame.KEYDOWN:
             if key == pygame.K_RIGHT:
                 pass
@@ -167,7 +159,7 @@ class InGameKeyboardManager(KeyboardManager):
                                       "caps lock": []}
 
 
-    def parse_key_input(self, event_type, key):
+    def parse_key_input(self, event_type, key, event):
         if event_type == pygame.KEYDOWN:
             self.gc.add_to_held_key(key)
 
@@ -181,10 +173,11 @@ class InGameKeyboardManager(KeyboardManager):
                 self.key_released(key)
 
         elif event_type == pygame.MOUSEBUTTONDOWN:
-            self.mouse_clicked(key)
+            print(key)
+            self.mouse_clicked(key, event.button)
 
-    def mouse_clicked(self, click):
-        self.gc.act_on_mouse_click(click)
+    def mouse_clicked(self, click, button):
+        self.gc.act_on_mouse_click(click, button)
 
     def key_direction_pressed(self, key):
         self.gc.key_down_queue = key
@@ -314,7 +307,7 @@ class BuilderKeyboardManager(KeyboardManager):
                                       "caps lock": []}
 
 
-    def parse_key_input(self, event_type, key):
+    def parse_key_input(self, event_type, key, event):
         if event_type == pygame.KEYDOWN:
 
             self.gc.add_to_held_key(key)
@@ -335,10 +328,10 @@ class BuilderKeyboardManager(KeyboardManager):
                     self.key_released(key)
 
         elif event_type == pygame.MOUSEBUTTONDOWN:
-            self.mouse_clicked(key)
+            self.mouse_clicked(key, event.button)
 
-    def mouse_clicked(self, click):
-        self.gc.act_on_mouse_click(click)
+    def mouse_clicked(self, click, button):
+        self.gc.act_on_mouse_click(click, button)
 
     def key_direction_pressed(self, key):
         self.gc.key_down_queue = key
@@ -400,7 +393,7 @@ class GhostEyeKeyboardManager(KeyboardManager):
                                       "caps lock": []}
 
 
-    def parse_key_input(self, event_type, key):
+    def parse_key_input(self, event_type, key, event):
         if event_type == pygame.KEYDOWN:
 
             self.gc.add_to_held_key(key)
@@ -421,9 +414,9 @@ class GhostEyeKeyboardManager(KeyboardManager):
                     self.key_released(key)
 
         elif event_type == pygame.MOUSEBUTTONDOWN:
-            self.mouse_clicked(key)
+            self.mouse_clicked(key, event.button)
 
-    def mouse_clicked(self, click):
+    def mouse_clicked(self, click, button):
         pass
 
     def key_direction_pressed(self, key):
@@ -496,7 +489,7 @@ class InMenuKeyboardManager(KeyboardManager):
                                       "tab": [],
                                       "caps lock": []}
 
-    def parse_key_input(self, event_type, key):
+    def parse_key_input(self, event_type, key, event):
         if event_type == pygame.KEYDOWN:
 
             self.gc.add_to_held_key(key)
@@ -514,10 +507,10 @@ class InMenuKeyboardManager(KeyboardManager):
                     self.key_released(key)
 
         elif event_type == pygame.MOUSEBUTTONDOWN:
-            self.mouse_clicked(key)
+            self.mouse_clicked(key, event.button)
 
-    def mouse_clicked(self, click):
-        self.gc.act_on_mouse_click(click)
+    def mouse_clicked(self, click, button):
+        self.gc.act_on_mouse_click(click, button)
 
     def key_pressed(self, key):
         for item in self.press_function_dict[pygame.key.name(key)]:
@@ -582,7 +575,7 @@ class InTextBoxKeyboardManager(KeyboardManager):
                                       "tab": [],
                                       "caps lock": []}
 
-    def parse_key_input(self, event_type, key):
+    def parse_key_input(self, event_type, key, event):
         if event_type == pygame.KEYDOWN:
 
             self.gc.add_to_held_key(key)
@@ -600,10 +593,10 @@ class InTextBoxKeyboardManager(KeyboardManager):
                     self.key_released(key)
 
         elif event_type == pygame.MOUSEBUTTONDOWN:
-            self.mouse_clicked(key)
+            self.mouse_clicked(key, event.button)
 
-    def mouse_clicked(self, click):
-        self.gc.menu_controller.text_box_controller.mouse_clicked(click)
+    def mouse_clicked(self, click, button):
+        self.gc.menu_controller.text_box_controller.mouse_clicked(click, button)
 
     def key_pressed(self, key):
         for item in self.press_function_dict[pygame.key.name(key)]:
@@ -639,7 +632,7 @@ class InSceneKeyboardManager(KeyboardManager):
                                       "tab": [],
                                       "caps lock": []}
 
-    def parse_key_input(self, event_type, key):
+    def parse_key_input(self, event_type, key, event):
         if event_type == pygame.KEYDOWN:
 
             self.gc.add_to_held_key(key)
@@ -654,9 +647,9 @@ class InSceneKeyboardManager(KeyboardManager):
                 self.key_released(key)
 
         elif event_type == pygame.MOUSEBUTTONDOWN:
-            self.mouse_clicked(key)
+            self.mouse_clicked(key, event.button)
 
-    def mouse_clicked(self, click):
+    def mouse_clicked(self, click, button):
         pass
 
     def key_pressed(self, key):
@@ -716,7 +709,7 @@ class ScreenLayout(object):
             pass
         return selected_room
 
-    def check_mouse_selection(self, mouse_x, mouse_y):
+    def check_mouse_selection(self, mouse_x, mouse_y, button):
         self.add_current_menus_to_layout()
         selected_menu = self.check_for_menu(mouse_x, mouse_y)
         selected_room = self.check_map(mouse_x, mouse_y)
@@ -731,7 +724,8 @@ class ScreenLayout(object):
         results_dict = {"selected_menu": selected_menu,
                         "selected_button": selected_button,
                         "selected_room": selected_room,
-                        "mouse_tile_tuple": mouse_tile_tuple}
+                        "mouse_tile_tuple": mouse_tile_tuple,
+                        "mouse_side": button}
 
         game_mode = self.gc.return_game_mode()
 

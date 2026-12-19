@@ -108,9 +108,7 @@ class GameView(object):
         self.show_mouse_hover = False
         self.mouse_hover_location = (640, 546)
         self.mouse_hover_image = pygame.Surface((32, 32))
-        WHITE = (255, 255, 255)
-        self.mouse_hover_image.fill(WHITE)
-        self.mouse_hover_image.set_alpha(128)
+        self.set_mouse_hover_to_default()
 
     def update_mouse_hover(self, active, x, y):
         if active:
@@ -118,6 +116,18 @@ class GameView(object):
             self.mouse_hover_location = (x, y)
         else:
             self.show_mouse_hover = False
+
+    def set_mouse_hover_image_selected(self, tiles_x, tiles_y):
+        self.mouse_hover_image = pygame.Surface((32 * tiles_x, 32 * tiles_y))
+        RED = (200, 0, 0)
+        self.mouse_hover_image.fill(RED)
+        self.mouse_hover_image.set_alpha(128)
+
+    def set_mouse_hover_to_default(self):
+        self.mouse_hover_image = pygame.Surface((32, 32))
+        WHITE = (255, 255, 255)
+        self.mouse_hover_image.fill(WHITE)
+        self.mouse_hover_image.set_alpha(128)
 
     def switch_active_camera(self, new_camera):
         if new_camera == "in_game":
@@ -202,12 +212,16 @@ class GameView(object):
     def draw_mouse_hover(self):
         if self.show_mouse_hover:
             final_image = self.mouse_hover_image
+            width = final_image.get_width()
+            height = final_image.get_height()
+            x_tiles = width/self.square_size[0]
+            y_tiles = height / self.square_size[1]
             # self.screen.blit(final_image, [self.mouse_hover_location[0], self.mouse_hover_location[1]])
 
             camera_x = -self.camera[0] + self.base_locator_x * GameSettings.TILESIZE
             camera_y = -self.camera[1] + self.base_locator_y * GameSettings.TILESIZE
             feature_loc_x = camera_x + (self.mouse_hover_location[0] - 1) * self.square_size[0]
-            feature_loc_y = camera_y + (self.mouse_hover_location[1] - 1) * self.square_size[1]
+            feature_loc_y = camera_y + (self.mouse_hover_location[1] - 1) * self.square_size[1] - ((y_tiles - 1) * self.square_size[1])
             self.screen.blit(final_image, (feature_loc_x, feature_loc_y))
 
     def draw_independent_animation(self, animation_ob):

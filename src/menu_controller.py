@@ -479,7 +479,7 @@ class TextBoxController(object):
             current_text_box.erase_letter()
             self.menu_controller.update_current_menu_text_and_images()
 
-    def mouse_clicked(self, click):
+    def mouse_clicked(self, click, button):
         current_text_box = self.menu_controller.get_current_text_box()
         current_menu_ghost = self.controller.gs.ms.get_active_menu()
         current_menu_avatar = self.controller.gs.gv.get_active_menu_avatar()

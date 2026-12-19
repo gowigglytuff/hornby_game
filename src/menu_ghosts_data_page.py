@@ -10,7 +10,7 @@ import pygame
 from definitions import GameSettings, Types, Mundane
 from game_view import Outfit
 from menu_avatars_view_page import ListMenuAvatar, SuppliesMenuAvatar, KeyInventoryMenuAvatar, TreasuresInventoryMenuAvatar, GiftGivingMenuAvatar, AcquireMenuAvatar, SellerMenuAvatar, ChattingMenuAvatar, StatMenuAvatar, GameActionDialogueMenuAvatar, GuideMenuAvatar, GalleryMenuAvatar, NumberSelectionMenuAvatar, SubMenuAvatar, TextInputMenuAvatar, ImageMenuAvatar, BasketMenuAvatar, DeveloperMenuAvatar, CharacterAssemblyMenuAvatar, GameModeStatMenuAvatar, ClickListMenuAvatar, \
-    CharacterSpritesheetViewMenu, CheckClickListMenuAvatar, ObjectiveBuilderListMenuAvatar, SelectedFeatureViewMenuAvatar
+    CharacterSpritesheetViewMenu, CheckClickListMenuAvatar, ObjectiveBuilderListMenuAvatar, SelectedFeatureViewMenuAvatar, SpritesheetChooserMenuAvatar
 from spritesheet import Spritesheet
 from text_input import get_input
 
@@ -171,6 +171,13 @@ class MenuGhost(object):
     def push_menu_button(self, button_name):
         button = self.button_list[button_name]
         button.get_pressed()
+
+    def add_button(self, button_name, button_menu_function, function_details, function_menu_if_different=None):
+        menu_name = self.BASE
+        if function_menu_if_different:
+            menu_name = function_menu_if_different
+        button = ButtonGhost(self.gc, button_name + "_button", menu_name, button_menu_function, function_details)
+        self.button_list[button_name + "_button"] = button
 
 
 class StatMenuGhost(MenuGhost):
@@ -2961,6 +2968,7 @@ class RoomSelectMenuGhost(MenuGhost):
             self.gc.menu_controller.exit_all_menus()
         else:
             self.gc.view_room(choice)
+            self.gc.menu_controller.exit_all_menus()
 
     def setup_buttons_list(self):
         for item in self.menu_item_list:
@@ -3305,21 +3313,47 @@ class SelectedFeatureViewMenuGhost(MenuGhost):
         self.selected_feature_display_image = None
         self.functions_list = ["Location", "Image", "Transitions", "Dialogues", "Animations"]
         self.prepare_menu_for_display(None)
+        self.setup_buttons_list()
+
+    def choose_option(self, details):
+        if self.selected_feature_unique_name:
+            if details["chosen_operation"] == "Image":
+                feature_avatar = self.gc.gs.gv.get_feature_avatar(self.selected_feature_unique_name)
+                self.gc.menu_controller.set_menu(SpritesheetChooserMenuGhost.BASE, {"master_menu": SelectedFeatureViewMenuGhost.BASE, "current_sprite_sheet": feature_avatar.spritesheet_name})
+            else:
+                self.do_option(details)
+
+    def do_option(self, details):
+        if self.selected_feature_unique_name:
+            feature_avatar = self.gc.gs.gv.get_feature_avatar(self.selected_feature_unique_name)
+            if details["chosen_operation"] == "change_spritesheet":
+                feature_avatar.set_spritesheet("character_spritesheets", details["new_spritesheet_name"])
+                self.selected_feature_display_image = copy.copy(feature_avatar.spritesheet).get_image(0, 0)
+
+            else:
+                print(details)
+        else:
+            pass
 
     def set_current_feature(self, feature_unique_name):
         feature_avatar = self.gc.gs.gv.get_feature_avatar(feature_unique_name)
+        self.selected_feature_unique_name = feature_unique_name
         self.selected_feature_display_image = copy.copy(feature_avatar.spritesheet).get_image(0, 0)
 
     def unset_current_feature(self):
         self.selected_feature_unique_name = None
         empty_box = pygame.Surface((32, 48))
-        empty_box.fill((255, 255, 255))
+        empty_box.fill((0, 0, 0))
         self.selected_feature_display_image = empty_box
 
     def prepare_menu_for_display(self, details):
         empty_box = pygame.Surface((32, 48))
-        empty_box.fill((255, 255, 255))
+        empty_box.fill((0, 0, 0))
         self.selected_feature_display_image = empty_box
+
+    def setup_buttons_list(self):
+        for item in self.functions_list:
+            self.add_button(item, "choose_option", {"chosen_operation": item})
 
     def generate_menu_information_package(self):
         cursor_at = self.cursor_at
@@ -3340,6 +3374,121 @@ class SelectedFeatureViewMenuGhost(MenuGhost):
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
         self.menu_information = menu_information
         return menu_information
+
+
+class SpritesheetChooserMenuGhost(MenuGhost):
+    BASE = "spritesheet_chooser_menu"
+    NAME = BASE + "_ghost"
+    AVATAR = SpritesheetChooserMenuAvatar
+
+    def __init__(self, gc):
+        super().__init__(gc)
+        self.menu_header = None
+        self.menu_type = Types.SUB
+        self.menu_item_list = []
+        self.menu_images_list = []
+        self.cursor = None
+        self.shifts = 0
+        self.max_displayed_items = 14
+        self.currently_displayed_items = []
+        self.spritesheet_images_dict = {}
+        self.currently_selected_spritesheet = 0
+        self.functions_list = ["Select", "Cancel"]
+        self.setup_buttons_list()
+
+    def prepare_menu_for_display(self, details):
+        self.spritesheet_images_dict = self.gc.gs.gd.get_character_spritesheet_dict()
+        self.currently_selected_spritesheet = list(self.spritesheet_images_dict.keys()).index(details["current_sprite_sheet"])
+
+    def generate_menu_information_package(self):
+        cursor_at = self.cursor_at
+        cursor_image = self.cursor
+        text_display_list = []
+
+        # setting up parts selection list
+        spritesheet_image_pass = []
+        name_text_pass = []
+        sheet_image_keys = self.spritesheet_images_dict.keys()
+
+        for sheet_name in sheet_image_keys:
+            sheet_object = self.spritesheet_images_dict[sheet_name]
+
+            name_text = ComponentPass(sheet_object.sheet_name, None)
+            name_text_pass.append(name_text)
+
+            passer = ComponentPass(sheet_object.spritesheet_object.sheet, None)
+            spritesheet_image_pass.append(passer)
+
+        functions_text_pass = []
+        for text in self.functions_list:
+            function_text = ComponentPass(text, text)
+            functions_text_pass.append(function_text)
+
+        left_arrow = ComponentPass("<", "left_arrow_button")
+        right_arrow = ComponentPass(">", "right_arrow_button")
+
+        menu_specific = {"spritesheet_image_pass": [spritesheet_image_pass[self.currently_selected_spritesheet]],
+                         "name_text_pass": [name_text_pass[self.currently_selected_spritesheet]],
+                         "functions_text_pass": functions_text_pass,
+                         "arrows_pass": [left_arrow, right_arrow]}
+
+        menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
+        return menu_information
+
+    def do_option(self, choice=None):
+        chosen_sheet = self.get_current_menu_item()
+        self.gc.menu_controller.exit_menu(self.BASE)
+        self.gc.gs.ms.get_menu_ghost(self.master_menu).do_option({"chosen_operation": "change_spritesheet", "new_spritesheet_name": chosen_sheet})
+
+    def get_current_menu_item(self):
+        dict_keys = self.spritesheet_images_dict.keys()
+        menu_selection = list(dict_keys)[self.currently_selected_spritesheet]
+        return menu_selection
+
+    def cursor_left(self, details=None):
+        if 0 < self.currently_selected_spritesheet:
+            self.currently_selected_spritesheet -= 1
+        else:
+            self.currently_selected_spritesheet = len(self.spritesheet_images_dict.keys()) - 1
+
+    def cursor_right(self, details=None):
+        if len(self.spritesheet_images_dict.keys()) - 1 > self.currently_selected_spritesheet:
+            self.currently_selected_spritesheet += 1
+        else:
+            self.currently_selected_spritesheet = 0
+
+    def setup_buttons_list(self):
+        left_arrow_button = ButtonGhost(self.gc, "left_arrow_button", self.BASE, "cursor_left", {})
+        self.button_list["left_arrow_button"] = left_arrow_button
+
+        right_arrow_button = ButtonGhost(self.gc, "right_arrow_button", self.BASE, "cursor_right", {})
+        self.button_list["right_arrow_button"] = right_arrow_button
+
+        # rename_button = ButtonGhost(self.gc, "Rename", self.BASE, "rename_sheet", {})
+        # self.button_list["Rename"] = rename_button
+
+        select_button = ButtonGhost(self.gc, "Select", self.BASE, "do_option", {})
+        self.button_list["Select"] = select_button
+
+    def delete_sheet(self, details):
+        character_spritesheet_object = self.spritesheet_images_dict[list(self.spritesheet_images_dict.keys())[self.currently_selected_spritesheet]]
+        file_name = character_spritesheet_object.sheet_image_name
+        source_path = "assets/spritesheets/feature_spritesheets/character_spritesheets/" + file_name
+        destination_path = "assets/spritesheets/feature_spritesheets/character_spritesheets_deleted"
+
+        # Move the file
+        shutil.move(source_path, destination_path)
+
+        # Delete item from game data
+        self.gc.gs.gd.delete_character_spritesheet_from_dict(character_spritesheet_object.sheet_name)
+
+        # Redo this menu
+        self.prepare_menu_for_display({})
+
+        # ensure that we didn't mess up currently selected number
+        if len(self.spritesheet_images_dict.keys()) - 1 < self.currently_selected_spritesheet:
+            self.currently_selected_spritesheet = 0
 
 
 class TextEntryBoxGhost(object):
