@@ -23,7 +23,7 @@ from trigger_manager import TriggerManager
 class Game(object):
     def __init__(self):
         self.game_running = True
-        self.gs = GameState(None, None, None)  # type: GameState
+        self.gs = GameState(None, None, None, None)  # type: GameState
         self.game_data = GameData()  # type: GameData
         self.game_view = GameView(self.game_data, self.gs)  # type: GameView
         self.central_controller = Controller(self, self.game_view, self.gs, self.game_data)  # type: Controller
@@ -35,6 +35,7 @@ class Game(object):
         self.gs.gc = self.game_controller
         self.gs.gv = self.game_view
         self.gs.gd = self.game_data
+        self.gs.bc = self.builder_controller
         self.gs.ms.gd = self.game_data
         self.menu_controller = MenuController(self)  # type:MenuController
         self.game_events = GameEvents(self, self.game_controller, self.builder_controller)
@@ -1724,31 +1725,32 @@ class LevelBuilder(object):
         return self.selected_feature
 
     def check_if_can_drop_feature(self, selected_room_name, tile_x, tile_y):
-        selected_feature_ghost = self.controller.gs.get_feature_ghost(self.selected_feature)
+        can_drop = False
+        if self.selected_feature:
+            selected_feature_ghost = self.controller.gs.get_feature_ghost(self.selected_feature)
 
+            # other feature test
+            no_existing_feature = True
+            for space_x in range(selected_feature_ghost.base_size_x):
+                for space_y in range(selected_feature_ghost.base_size_y):
+                    feature_check = self.fetch_feature_from_mouse_click(selected_room_name, tile_x + space_x, tile_y - space_y)
+                    if feature_check:
+                        if feature_check != self.selected_feature:
+                            no_existing_feature = False
 
-        # other feature test
-        no_existing_feature = True
-        for space_x in range(selected_feature_ghost.base_size_x):
-            for space_y in range(selected_feature_ghost.base_size_y):
-                feature_check = self.fetch_feature_from_mouse_click(selected_room_name, tile_x + space_x, tile_y - space_y)
-                if feature_check:
-                    if feature_check != self.selected_feature:
-                        no_existing_feature = False
+            # elevation test
+            elevation_all_same = True
+            elevation_base = self.controller.position_manager.get_tile_elevation(selected_room_name, tile_x, tile_y)
+            for space_x in range(selected_feature_ghost.base_size_x):
+                for space_y in range(selected_feature_ghost.base_size_y):
+                    new_elevation = self.controller.position_manager.get_tile_elevation(selected_room_name, tile_x + space_x, tile_y - space_y)
+                    if new_elevation != elevation_base:
+                        elevation_all_same = False
 
-        # elevation test
-        elevation_all_same = True
-        elevation_base = self.controller.position_manager.get_tile_elevation(selected_room_name, tile_x, tile_y)
-        for space_x in range(selected_feature_ghost.base_size_x):
-            for space_y in range(selected_feature_ghost.base_size_y):
-                new_elevation = self.controller.position_manager.get_tile_elevation(selected_room_name, tile_x + space_x, tile_y - space_y)
-                if new_elevation != elevation_base:
-                    elevation_all_same = False
-
-        if no_existing_feature and elevation_all_same:
-            can_drop = True
-        else:
-            can_drop = False
+            if no_existing_feature and elevation_all_same:
+                can_drop = True
+            else:
+                can_drop = False
         return can_drop
 
     def deselect_feature(self):

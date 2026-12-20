@@ -21,9 +21,10 @@ class GameState(object):
     :type gd: GameData
     :type ms: MenuState
     '''
-    def __init__(self, game_view, game_data, game_controller):
+    def __init__(self, game_view, game_data, game_controller, builder_controleer):
         self.gv = game_view
         self.gc = game_controller  # type: GameController
+        self.bc = builder_controleer  # type: BuilderController
         self.gd = game_data  # type: GameData
         self.ms = MenuState(self)
         self.cc = ConditionChecker(self) # type:ConditionChecker
@@ -861,6 +862,14 @@ class ObjectiveTracker(object):
         change_keys_list = changes_dict.keys()
         for change in change_keys_list:
             if change == "location":
+                pass
+            if change == "active":
+                pass
+            if change == "new_image":
+                pass
+            if change == "facing":
+                pass
+            if change == "dialogue_set":
                 pass
 
 

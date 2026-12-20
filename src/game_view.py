@@ -107,6 +107,7 @@ class GameView(object):
         self.small_font = pygame.font.Font(self.font_file, self.small_font_size)
         self.show_mouse_hover = False
         self.mouse_hover_location = (640, 546)
+        self.previous_mouse_hover_location = (640, 546)
         self.mouse_hover_image = pygame.Surface((32, 32))
         self.set_mouse_hover_to_default()
 
@@ -114,20 +115,54 @@ class GameView(object):
         if active:
             self.show_mouse_hover = True
             self.mouse_hover_location = (x, y)
+            if self.check_if_mew_mouse_hover_tile():
+                if self.gs.bc.lb.selected_feature:
+                    print(int(self.mouse_hover_location[0]/GameSettings.TILESIZE), int(self.mouse_hover_location[1]/GameSettings.TILESIZE))
+                    if self.gs.bc.lb.check_if_can_drop_feature(self.gs.get_current_view_room().room_name, self.mouse_hover_location[0], self.mouse_hover_location[1]):
+                        self.update_mouse_hover_colour("blue")
+                    else:
+                        self.update_mouse_hover_colour("red")
+                else:
+                    self.update_mouse_hover_colour("white")
         else:
             self.show_mouse_hover = False
 
+    def check_if_mew_mouse_hover_tile(self):
+        new_tile = False
+        current_x_tile = self.mouse_hover_location[0]
+        current_y_tile = self.mouse_hover_location[1]
+        prev_x_tile = self.previous_mouse_hover_location[0]
+        prev_y_tile = self.previous_mouse_hover_location[1]
+        if (current_y_tile != prev_y_tile) or (prev_x_tile != current_x_tile):
+            new_tile = True
+        self.previous_mouse_hover_location = self.mouse_hover_location
+        return new_tile
+
     def set_mouse_hover_image_selected(self, tiles_x, tiles_y):
         self.mouse_hover_image = pygame.Surface((32 * tiles_x, 32 * tiles_y))
+        print(self.mouse_hover_location)
+        print(int(self.mouse_hover_location[0] / GameSettings.TILESIZE), int(self.mouse_hover_location[1] / GameSettings.TILESIZE))
+        if self.gs.bc.lb.check_if_can_drop_feature(self.gs.get_current_view_room().room_name, self.mouse_hover_location[0], self.mouse_hover_location[1]):
+            self.update_mouse_hover_colour("blue")
+        else:
+            self.update_mouse_hover_colour("red")
+
+    def update_mouse_hover_colour(self, colour):
         RED = (200, 0, 0)
-        self.mouse_hover_image.fill(RED)
+        BLUE = (0, 0, 200)
+        WHITE = (255, 255, 255)
+        if colour == "blue":
+            fill = BLUE
+        elif colour == "red":
+            fill = RED
+        else:
+            fill = WHITE
+        self.mouse_hover_image.fill(fill)
         self.mouse_hover_image.set_alpha(128)
 
     def set_mouse_hover_to_default(self):
         self.mouse_hover_image = pygame.Surface((32, 32))
-        WHITE = (255, 255, 255)
-        self.mouse_hover_image.fill(WHITE)
-        self.mouse_hover_image.set_alpha(128)
+        self.update_mouse_hover_colour("white")
 
     def switch_active_camera(self, new_camera):
         if new_camera == "in_game":
