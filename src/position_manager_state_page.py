@@ -371,7 +371,7 @@ class PositionManager(object):
 
                 feature_ghost.filled_with_seed = False
                 feature_to_spawn = feature_ghost.function_items[1]
-                bird_dict = {"species": feature_to_spawn, "display_name": feature_to_spawn, "function": "None", "spawn_room": feature_ghost.spawn_room, "spawn_x": feature_ghost.x, "spawn_y": feature_ghost.y + 1, "spawn_facing": "Down", "spawn_active": "yes"}
+                bird_dict = {"species": feature_to_spawn, "display_name": feature_to_spawn, "function": "None", "spawn_room": feature_ghost.spawn_room, "spawn_x": feature_ghost.x, "spawn_y": feature_ghost.y + 1, "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "feeder"}
                 bird_ghost = self.gc.gs.install_element(bird_dict)
                 bird_ghost.active = False
                 bird_ghost.marked_for_death = True
@@ -638,9 +638,9 @@ class PositionManager(object):
             door2_exit_direction = Direction.MATCH
             door2_has_image = False
 
-            doormat1_dict = {"species": "DoormatEnter", "display_name": "Doormat", "function": "None", "spawn_room": str(room_from), "spawn_x": str(door_from_x), "spawn_y": str(door_from_y + 1), "spawn_facing": "Down", "spawn_active": "yes"}
+            doormat1_dict = {"species": "DoormatEnter", "display_name": "Doormat", "function": "None", "spawn_room": str(room_from), "spawn_x": str(door_from_x), "spawn_y": str(door_from_y + 1), "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "None"}
             install_list["doormat1"] = doormat1_dict
-            doormat2_dict = {"species": "DoormatExit", "display_name": "Doormat", "function": "None", "spawn_room": str(room_to), "spawn_x": str(door_to_x), "spawn_y": str(door_to_y - 1), "spawn_facing": "Down", "spawn_active": "yes"}
+            doormat2_dict = {"species": "DoormatExit", "display_name": "Doormat", "function": "None", "spawn_room": str(room_to), "spawn_x": str(door_to_x), "spawn_y": str(door_to_y - 1), "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "None"}
             install_list["doormat2"] = doormat2_dict
 
             doorway1_deco_name = True
@@ -659,9 +659,9 @@ class PositionManager(object):
             door2_exit_direction = Direction.MATCH
             door2_has_image = False
 
-            doormat1_dict = {"species": "DoormatExit", "display_name": "Doormat", "function": "None", "spawn_room": str(room_from), "spawn_x": str(door_from_x), "spawn_y": str(door_from_y-1), "spawn_facing": "Down", "spawn_active": "yes"}
+            doormat1_dict = {"species": "DoormatExit", "display_name": "Doormat", "function": "None", "spawn_room": str(room_from), "spawn_x": str(door_from_x), "spawn_y": str(door_from_y-1), "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "None"}
             install_list["doormat1"] = doormat1_dict
-            doormat2_dict = {"species": "DoormatEnter", "display_name": "Doormat", "function": "None", "spawn_room": str(room_to), "spawn_x": str(door_to_x), "spawn_y": str(door_to_y+1), "spawn_facing": "Down", "spawn_active": "yes"}
+            doormat2_dict = {"species": "DoormatEnter", "display_name": "Doormat", "function": "None", "spawn_room": str(room_to), "spawn_x": str(door_to_x), "spawn_y": str(door_to_y+1), "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "None"}
             install_list["doormat2"] = doormat2_dict
 
             doorway1_deco_name = False
@@ -680,9 +680,9 @@ class PositionManager(object):
             door2_exit_direction = Direction.MATCH
             door2_has_image = False
 
-            doormat1_dict = {"species": "DoormatRight", "display_name": "Doormat", "function": "None", "spawn_room": str(room_from), "spawn_x": str(door_from_x - 1), "spawn_y": str(door_from_y), "spawn_facing": "Down", "spawn_active": "yes"}
+            doormat1_dict = {"species": "DoormatRight", "display_name": "Doormat", "function": "None", "spawn_room": str(room_from), "spawn_x": str(door_from_x - 1), "spawn_y": str(door_from_y), "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "None"}
             install_list["doormat1"] = doormat1_dict
-            doormat2_dict = {"species": "DoormatLeft", "display_name": "Doormat", "function": "None", "spawn_room": str(room_to), "spawn_x": str(door_to_x + 1), "spawn_y": str(door_to_y), "spawn_facing": "Down", "spawn_active": "yes"}
+            doormat2_dict = {"species": "DoormatLeft", "display_name": "Doormat", "function": "None", "spawn_room": str(room_to), "spawn_x": str(door_to_x + 1), "spawn_y": str(door_to_y), "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "None"}
             install_list["doormat2"] = doormat2_dict
 
             doorway1_deco_name = False
@@ -701,9 +701,9 @@ class PositionManager(object):
             door2_exit_direction = Direction.MATCH
             door2_has_image = False
 
-            doormat1_dict = {"species": "DoormatLeft", "display_name": "Doormat", "function": "None", "spawn_room": str(room_from), "spawn_x": str(door_from_x + 1), "spawn_y": str(door_from_y), "spawn_facing": "Down", "spawn_active": "yes"}
+            doormat1_dict = {"species": "DoormatLeft", "display_name": "Doormat", "function": "None", "spawn_room": str(room_from), "spawn_x": str(door_from_x + 1), "spawn_y": str(door_from_y), "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "None"}
             install_list["doormat1"] = doormat1_dict
-            doormat2_dict = {"species": "DoormatRight", "display_name": "Doormat", "function": "None", "spawn_room": str(room_to), "spawn_x": str(door_to_x - 1), "spawn_y": str(door_to_y), "spawn_facing": "Down", "spawn_active": "yes"}
+            doormat2_dict = {"species": "DoormatRight", "display_name": "Doormat", "function": "None", "spawn_room": str(room_to), "spawn_x": str(door_to_x - 1), "spawn_y": str(door_to_y), "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "None"}
             install_list["doormat2"] = doormat2_dict
 
             doorway1_deco_name = False
@@ -724,9 +724,9 @@ class PositionManager(object):
             door2_access_from = Direction.DOWN
             door2_exit_direction = Direction.SWITCH
 
-            doormat1_dict = {"species": "DoormatEnter", "display_name": "Doormat", "function": "None", "spawn_room": str(room_from), "spawn_x": str(door_from_x), "spawn_y": str(door_from_y + 1), "spawn_facing": "Down", "spawn_active": "yes"}
+            doormat1_dict = {"species": "DoormatEnter", "display_name": "Doormat", "function": "None", "spawn_room": str(room_from), "spawn_x": str(door_from_x), "spawn_y": str(door_from_y + 1), "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "None"}
             install_list["doormat1"] = doormat1_dict
-            doormat2_dict = {"species": "DoormatEnter", "display_name": "Doormat", "function": "None", "spawn_room": str(room_to), "spawn_x": str(door_to_x), "spawn_y": str(door_to_y + 1), "spawn_facing": "Down", "spawn_active": "yes"}
+            doormat2_dict = {"species": "DoormatEnter", "display_name": "Doormat", "function": "None", "spawn_room": str(room_to), "spawn_x": str(door_to_x), "spawn_y": str(door_to_y + 1), "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "None"}
             install_list["doormat2"] = doormat2_dict
 
             doorway1_deco_name = True
@@ -754,13 +754,13 @@ class PositionManager(object):
         # Door 1
         door1_object = Door(room_from, room_to, door_from_x + door1_entrance_x_offset, door_from_y + door1_entrance_y_offset, door_to_x + door1_exit_x_offset, door_to_y + door1_exit_y_offset, door1_access_from, door1_exit_direction)
         if door1_has_image:
-            doorway1_dict = {"species": door1_species, "display_name": door1_display_name, "function": "None", "spawn_room": str(room_from), "spawn_x": str(door_from_x), "spawn_y": str(door_from_y), "spawn_facing": "Down", "spawn_active": "yes"}
+            doorway1_dict = {"species": door1_species, "display_name": door1_display_name, "function": "None", "spawn_room": str(room_from), "spawn_x": str(door_from_x), "spawn_y": str(door_from_y), "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "None"}
             install_list["doorway1"] = doorway1_dict
 
         # Door 2
         door2_object = Door(room_to, room_from, door_to_x + door2_entrance_x_offset, door_to_y + door2_entrance_y_offset, door_from_x + door2_exit_x_offset, door_from_y + door2_exit_y_offset, door2_access_from, door2_exit_direction)
         if door2_has_image:
-            doorway2_dict = {"species": door2_species, "display_name": door2_display_name, "function": "None", "spawn_room": str(room_to), "spawn_x": str(door_to_x), "spawn_y": str(door_to_y), "spawn_facing": "Down", "spawn_active": "yes"}
+            doorway2_dict = {"species": door2_species, "display_name": door2_display_name, "function": "None", "spawn_room": str(room_to), "spawn_x": str(door_to_x), "spawn_y": str(door_to_y), "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "None"}
             install_list["doorway2"] = doorway2_dict
 
         return_dict = {}

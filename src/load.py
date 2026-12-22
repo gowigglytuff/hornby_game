@@ -11,6 +11,7 @@ from item_page import *
 from input_manager_controller_page import InGameKeyboardManager, InMenuKeyboardManager, InSceneKeyboardManager, GhostEyeKeyboardManager, BuilderKeyboardManager, InTextBoxKeyboardManager
 from menu_avatars_view_page import ListMenuAvatar, CoupledListMenuAvatar, SuppliesMenuAvatar
 from position_manager_state_page import Door, Consolidated, SpecialRoom
+from spritesheet import SheetHolder
 
 
 def init_game(g):
@@ -160,7 +161,7 @@ def install_all_data(gc, bc, gs):
         display_name = "Brandon"
         unique_name = "Brandon"
         feature_ghost_object = object_class(gs, unique_name, display_name, "None", "Staging_Area",
-                                            1, 3, spawn_facing, "yes",
+                                            1, 3, spawn_facing, "yes", display_name,
                                             "Sup", "Sup", "Sup",
                                             "Sup", "Sup", "0",
                                             "0", "Sup", "{'Gift':'Milk-1'}", False)
@@ -197,8 +198,6 @@ def install_all_data(gc, bc, gs):
             if os.path.isfile(character_file_name):
                 gc.import_characters_from_csv(character_file_name, "Character", room_name)
 
-    def install_character_spritesheets(gs):
-        gs.gd.import_all_character_spritesheets()
 
     def install_doors(gc, gs):
         load = True
@@ -264,12 +263,21 @@ def install_all_data(gc, bc, gs):
         # gc.position_manager.add_door("Ladder", "Staging_Area", "Experiment", 1, 5, 2, 2)
 
     def install_spritesheets(gc, gs):
-        # gc.game_data.add_spritesheet("player_base_spritesheet", Spritesheet("player_base_spritesheet", "assets/spritesheets/Player_CS.png", 32, 40))
-        pass
+        character_spritesheets = Mundane.get_file_names_from_directory("assets/spritesheets/feature_spritesheets/character_spritesheets/")
+        bird_spritesheets = Mundane.get_file_names_from_directory("assets/spritesheets/feature_spritesheets/bird_spritesheets/")
+        prop_spritesheets = Mundane.get_file_names_from_directory("assets/spritesheets/feature_spritesheets/prop_spritesheets/")
+        print(character_spritesheets)
+        for file_name in character_spritesheets:
+            print(file_name)
+            # image = pygame.image.load("assets/spritesheets/feature_spritesheets/character_spritesheets/" + file_name).convert_alpha()
+            spritesheet = Spritesheet("player_base_spritesheet", "assets/spritesheets/feature_spritesheets/character_spritesheets/" + file_name, 32, 48)
+            name = Mundane.split_str_upto_first_underscore(file_name)
+            sheet_holder = SheetHolder(name, Types.CHARACTER, spritesheet)
+            gc.game_data.add_sheet_holder("character", name, sheet_holder)
 
     def install_player_avatar(gc, gs):
         related_ghost = gs.get_player_ghost()
-        player_avatar = gc.get_avatar_class(related_ghost.feature_type)(related_ghost.species, related_ghost.x, related_ghost.y, related_ghost.unique_name, related_ghost.figure_size_x, related_ghost.figure_size_y, related_ghost.spawn_facing)
+        player_avatar = gc.get_avatar_class(related_ghost.feature_type)(related_ghost.species, related_ghost.x, related_ghost.y, related_ghost.unique_name, related_ghost.figure_size_x, related_ghost.figure_size_y, related_ghost.spawn_facing, related_ghost.assigned_sheet_holder)
         player_avatar.special_designation = "Player"
         gs.gv.add_player_avatar(player_avatar)
         pass
@@ -380,7 +388,6 @@ def install_all_data(gc, bc, gs):
     install_player_avatar(gc, gs)
     install_avatar_all(gc, gs)
     set_camera_position(gc, gs)
-    install_character_spritesheets(gs)
     install_doors(gc, gs)
     install_pickaxe_door_entry(gc, gs)
     install_triggers(gc, gs)

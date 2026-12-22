@@ -52,3 +52,10 @@ class Spritesheet(object):
         w = sheet.get_width()
         h = sheet.get_height()
         return (w, h)
+
+
+class SheetHolder(object):
+    def __init__(self, item_name, feature_type, spritesheet):
+        self.item_name = item_name
+        self.feature_type = feature_type
+        self.spritesheet = spritesheet

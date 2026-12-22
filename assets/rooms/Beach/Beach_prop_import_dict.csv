@@ -1,3 +1,3 @@
-﻿species,Sandcastle,display_name,Sandcastle,function,None,spawn_room,Beach,spawn_x,28,spawn_y,30,spawn_facing,Down,spawn_active,yes
-species,Green_Birdfeeder,display_name,Feeder,function,{'Feeder':'Green-Kakapo'},spawn_room,Beach,spawn_x,33,spawn_y,30,spawn_facing,Down,spawn_active,yes
-species,Blue_Birdfeeder,display_name,Feeder,function,{'Feeder':'Blue-Booby'},spawn_room,Beach,spawn_x,30,spawn_y,47,spawn_facing,Down,spawn_active,yes
+﻿species,Sandcastle,display_name,Sandcastle,function,None,spawn_room,Beach,spawn_x,28,spawn_y,30,spawn_facing,Down,spawn_active,yes,assigned_sheet_holder,Sandcastle
+species,Green_Birdfeeder,display_name,Feeder,function,{'Feeder':'Green-Kakapo'},spawn_room,Beach,spawn_x,33,spawn_y,30,spawn_facing,Down,spawn_active,yes,assigned_sheet_holder,Green_Birdfeeder
+species,Blue_Birdfeeder,display_name,Feeder,function,{'Feeder':'Blue-Booby'},spawn_room,Beach,spawn_x,30,spawn_y,47,spawn_facing,Down,spawn_active,yes,assigned_sheet_holder,Blue_Birdfeeder

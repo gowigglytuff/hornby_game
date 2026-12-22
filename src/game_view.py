@@ -509,6 +509,8 @@ class GameView(object):
     def install_feature_avatar(self, related_ghost):
         if related_ghost.feature_subtype == Types.BIRD:
             self.add_feature_avatar(related_ghost.unique_name, self.get_avatar_class(related_ghost.feature_subtype)(related_ghost.species, related_ghost.x, related_ghost.y, related_ghost.unique_name, related_ghost.figure_size_x, related_ghost.figure_size_y, related_ghost.spawn_facing))
+        elif related_ghost.feature_subtype in [Types.CHARACTER, Types.SELLER, Types.FRIEND]:
+            self.add_feature_avatar(related_ghost.unique_name, self.get_avatar_class(related_ghost.feature_type)(related_ghost.species, related_ghost.x, related_ghost.y, related_ghost.unique_name, related_ghost.figure_size_x, related_ghost.figure_size_y, related_ghost.spawn_facing, related_ghost.assigned_sheet_holder))
         else:
             self.add_feature_avatar(related_ghost.unique_name, self.get_avatar_class(related_ghost.feature_type)(related_ghost.species, related_ghost.x, related_ghost.y, related_ghost.unique_name, related_ghost.figure_size_x, related_ghost.figure_size_y, related_ghost.spawn_facing))
 

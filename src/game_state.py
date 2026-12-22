@@ -373,7 +373,7 @@ class GameState(object):
         object_class = self.gd.get_feature_class(feature_dict["species"])
         spawn_facing = self.direction_translations[feature_dict["spawn_facing"]]
         unique_name = feature_dict["species"] + "_" + str(GameSettings.get_unique_ID())
-        feature_ghost_object = object_class(self, unique_name, feature_dict["display_name"], feature_dict["function"], feature_dict["spawn_room"], int(feature_dict["spawn_x"]), int(feature_dict["spawn_y"]), spawn_facing, feature_dict["spawn_active"])
+        feature_ghost_object = object_class(self, unique_name, feature_dict["display_name"], feature_dict["function"], feature_dict["spawn_room"], int(feature_dict["spawn_x"]), int(feature_dict["spawn_y"]), spawn_facing, feature_dict["spawn_active"], feature_dict["assigned_sheet_holder"])
 
         self.add_feature_ghost(unique_name, feature_ghost_object)
         test = self.get_feature_ghost(unique_name)
@@ -382,9 +382,9 @@ class GameState(object):
 
     def create_feature_ghost_class(self, feature_dict):
         if feature_dict["feature_subtype"] == "Friend":
-            def class_init(self, gc_input, unique_name, diplay_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, base_phrase,
+            def class_init(self, gc_input, unique_name, diplay_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder, base_phrase,
                            good_gift_phrase, bad_gift_phrase, neutral_gift_phrase, bird_hint_phrase, good_gift_list, bad_gift_list, friend_phrase, friend_action, is_friend):
-                super(newclass, self).__init__(gc_input, unique_name, diplay_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active)
+                super(newclass, self).__init__(gc_input, unique_name, diplay_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
                 self.gc_input = gc_input
                 self.unique_name = unique_name
                 self.function = function
@@ -393,6 +393,7 @@ class GameState(object):
                 self.spawn_y = spawn_y
                 self.spawn_facing = spawn_facing
                 self.spawn_active = spawn_active
+                self.assigned_sheet_holder = assigned_sheet_holder
                 self.display_name = diplay_name
                 self.base_phrase = base_phrase
                 self.good_gift_phrase = good_gift_phrase
@@ -423,9 +424,9 @@ class GameState(object):
             newclass = type(feature_dict["species"], (getattr(feature_ghost_data_page, feature_dict["feature_subtype"] + "Ghost"),), {"__init__": class_init})
             self.gd.add_feature_class(feature_dict["species"], newclass)
         elif feature_dict["feature_subtype"] == "Character" or feature_dict["feature_subtype"] == "Seller":
-            def class_init(self, gc_input, unique_name, diplay_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, base_phrase,
+            def class_init(self, gc_input, unique_name, diplay_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder, base_phrase,
                            good_gift_phrase, bad_gift_phrase, neutral_gift_phrase, bird_hint_phrase, good_gift_list, bad_gift_list, friend_phrase, friend_action, is_friend):
-                super(newclass, self).__init__(gc_input, unique_name, diplay_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active)
+                super(newclass, self).__init__(gc_input, unique_name, diplay_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
                 self.gc_input = gc_input
                 self.unique_name = unique_name
                 self.function = function
@@ -434,6 +435,7 @@ class GameState(object):
                 self.spawn_y = spawn_y
                 self.spawn_facing = spawn_facing
                 self.spawn_active = spawn_active
+                self.assigned_sheet_holder = assigned_sheet_holder
                 self.display_name = diplay_name
                 self.base_phrase = base_phrase
                 self.good_gift_phrase = good_gift_phrase
@@ -463,8 +465,8 @@ class GameState(object):
             newclass = type(feature_dict["species"], (getattr(feature_ghost_data_page, feature_dict["feature_subtype"] + "Ghost"),), {"__init__": class_init})
             self.gd.add_feature_class(feature_dict["species"], newclass)
         elif feature_dict["feature_subtype"] == "Bird":
-            def class_init(self, gc_input, unique_name, diplay_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active):
-                super(newclass, self).__init__(gc_input, unique_name, diplay_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active)
+            def class_init(self, gc_input, unique_name, diplay_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder):
+                super(newclass, self).__init__(gc_input, unique_name, diplay_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
                 self.gc_input = gc_input
                 self.unique_name = unique_name
                 self.function = function
@@ -473,6 +475,7 @@ class GameState(object):
                 self.spawn_y = spawn_y
                 self.spawn_facing = spawn_facing
                 self.spawn_active = spawn_active
+                self.assigned_sheet_holder = assigned_sheet_holder
                 self.species = feature_dict["species"]
                 self.display_name = diplay_name
                 self.figure_size_x = int(feature_dict["figure_size_x"])
@@ -489,8 +492,8 @@ class GameState(object):
             self.gd.add_feature_class(feature_dict["species"], newclass)
 
         else:
-            def class_init(self, gc_input, unique_name, diplay_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active):
-                super(newclass, self).__init__(gc_input, unique_name, diplay_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active)
+            def class_init(self, gc_input, unique_name, diplay_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder):
+                super(newclass, self).__init__(gc_input, unique_name, diplay_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
                 self.gc_input = gc_input
                 self.unique_name = unique_name
                 self.function = function
@@ -499,6 +502,7 @@ class GameState(object):
                 self.spawn_y = spawn_y
                 self.spawn_facing = spawn_facing
                 self.spawn_active = spawn_active
+                self.assigned_sheet_holder = assigned_sheet_holder
                 self.species = feature_dict["species"]
                 self.display_name = diplay_name
                 self.figure_size_x = int(feature_dict["figure_size_x"])
@@ -949,12 +953,36 @@ class GameData(object):
         self.outfit_data_list = {}
         self.animation_list = {}
 
-        self.spritesheet_list = {}
+        self.prop_spritesheet_list = {}
+        self.character_sheet_holder_list = {}
+        self.bird_sheet_holder_list = {}
+        self.deco_sheet_holder_list = {}
+
         self.item_data_list = {}
         self.key_item_data_list = {}
         self.bird_page_data_list = {}
 
         self.character_spritesheets_dict = {}
+
+    def add_sheet_holder(self, type, sheet_holder_name, sheet_holder_object):
+        chosen_list = getattr(self, type + "_sheet_holder_list")
+        chosen_list[sheet_holder_name] = sheet_holder_object
+
+    def get_sheet_holder(self, type, sheet_holder_name):
+        chosen_list = getattr(self, type + "_sheet_holder_list")
+        chosen_sheet = chosen_list[sheet_holder_name]
+        return chosen_sheet
+
+    def get_all_sheet_holders_of_type(self, type):
+        chosen_list = getattr(self, type + "_sheet_holder_list")
+        return chosen_list
+
+    def delete_sheet_holder_from_dict(self, type, sheet_holder_name):
+        chosen_list = getattr(self, type + "_sheet_holder_list")
+        del chosen_list[sheet_holder_name]
+
+    def delete_character_spritesheet_from_dict(self, sheet_name):
+        del self.character_spritesheets_dict[sheet_name]
 
     def get_terrain_number_or_word(self, number, word):
         word_result = None
@@ -1000,9 +1028,6 @@ class GameData(object):
     def add_item_data(self, item_name, item_object):
         self.item_data_list[item_name] = item_object
 
-    def add_spritesheet(self, spritesheet_name, spritesheet_object):
-        self.spritesheet_list[spritesheet_name] = spritesheet_object
-
     def add_animation(self, animation_name, animation_object):
         self.animation_list[animation_name] = animation_object
 
@@ -1039,11 +1064,7 @@ class GameData(object):
             name = Mundane.split_str_upto_first_underscore(item)
             self.add_character_spritesheet(name, item)
 
-    def get_character_spritesheet_dict(self):
-        return self.character_spritesheets_dict
 
-    def delete_character_spritesheet_from_dict(self, sheet_name):
-        del self.character_spritesheets_dict[sheet_name]
 
 
 class Action(object):

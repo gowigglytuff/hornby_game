@@ -361,13 +361,13 @@ class Controller(object):
                     y = row_counter
                     feature_list.append((x, y, feature_reference_dict[item]))
 
-        feature_dict = {"species": 1, "display_name": 1, "function": "None", "spawn_room": 1, "spawn_x": 1, "spawn_y": 1, "spawn_facing": "Down", "spawn_active": "yes"}
+        feature_dict = {"species": 1, "display_name": 1, "function": "None", "spawn_room": 1, "spawn_x": 1, "spawn_y": 1, "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "None"}
 
         for item in feature_list:
             object_class = self.gs.gd.get_feature_class(item[2])
             spawn_facing = Direction.DOWN
             unique_name = item[2] + "_" + str(GameSettings.get_unique_ID())
-            feature_ghost_object = object_class(self.gs, unique_name, item[2], "None", room_name, item[0], item[1],  spawn_facing, "yes")
+            feature_ghost_object = object_class(self.gs, unique_name, item[2], "None", room_name, item[0], item[1],  spawn_facing, "yes", item[2])
 
             self.gs.add_feature_ghost(unique_name, feature_ghost_object)
             test = self.gs.get_feature_ghost(unique_name)
@@ -387,13 +387,13 @@ class Controller(object):
             unique_name = feature_dict["species"] + "_" + str(GameSettings.get_unique_ID())
             if feature_subtype == "Character":
                 feature_ghost_object = object_class(self.gs, unique_name, display_name, feature_dict["function"], room_name,
-                                                    int(feature_dict["spawn_x"]), int(feature_dict["spawn_y"]),  spawn_facing, feature_dict["spawn_active"],
+                                                    int(feature_dict["spawn_x"]), int(feature_dict["spawn_y"]),  spawn_facing, feature_dict["spawn_active"], feature_dict["assigned_sheet_holder"],
                                                     feature_dict["base_phrase"], feature_dict["good_gift_phrase"], feature_dict["bad_gift_phrase"],
                                                     feature_dict["neutral_gift_phrase"], feature_dict["bird_hint_phrase"], feature_dict["good_gift_list"],
                                                     feature_dict["bad_gift_list"], feature_dict["friend_phrase"], feature_dict["friend_action"], False)
             else:
                 feature_ghost_object = object_class(self.gs, unique_name, display_name, feature_dict["function"], feature_dict["spawn_room"],
-                                                    int(feature_dict["spawn_x"]), int(feature_dict["spawn_y"]),  spawn_facing, feature_dict["spawn_active"])
+                                                    int(feature_dict["spawn_x"]), int(feature_dict["spawn_y"]),  spawn_facing, feature_dict["spawn_active"], feature_dict["assigned_sheet_holder"])
             self.gs.add_feature_ghost(unique_name, feature_ghost_object)
             test = self.gs.get_feature_ghost(unique_name)
 
@@ -617,7 +617,7 @@ class GameController(Controller):
         self.game.set_active_keyboard_manager(GhostEyeKeyboardManager.ID)
 
     def create_husk(self, room_object, x, y, facing, outfit):
-        feature_dict = {"species": "Husk", "display_name": "Husk", "function": "None", "spawn_room": room_object.room_name, "spawn_x": str(x), "spawn_y": str(y), "spawn_facing": Mundane.get_word_from_direction(facing), "spawn_active": "no"}
+        feature_dict = {"species": "Husk", "display_name": "Husk", "function": "None", "spawn_room": room_object.room_name, "spawn_x": str(x), "spawn_y": str(y), "spawn_facing": Mundane.get_word_from_direction(facing), "spawn_active": "no", "assigned_sheet_holder": "husk"}
         ghost_install = self.gs.install_element(feature_dict)
         ghost_install.active = True
         return ghost_install

@@ -81,7 +81,7 @@ class PlayerGhost(object):
 
 
 class FeatureGhost(ABC):
-    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active):
+    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder):
         self.gs_input = gc_input  # type: GameState
         self.feature_type = None  # example: "Prop"
         self.feature_subtype = None  # example: "Tree"
@@ -112,6 +112,7 @@ class FeatureGhost(ABC):
         self.action_frequency = 1
         self.special_designation = None
         self.transition_dict = {}
+        self.assigned_sheet_holder = assigned_sheet_holder
 
     def initiate_animation(self, animation_name):
         self.currently_animating = True
@@ -203,8 +204,8 @@ class FeatureGhost(ABC):
         return base, details
 
 class ActorGhost(FeatureGhost, ABC):
-    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active):
-        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active)
+    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder):
+        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
         self.feature_type = Types.ACTOR
         self.trigger_list = []
         self.action_list = None
@@ -225,8 +226,8 @@ class ActorGhost(FeatureGhost, ABC):
 
 
 class CharacterGhost(ActorGhost):
-    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active):
-        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active)
+    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder):
+        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
         self.feature_subtype = Types.CHARACTER
         self.base_phrase = None
         self.good_gift_phrase = None
@@ -245,8 +246,8 @@ class CharacterGhost(ActorGhost):
 
 
 class SellerGhost(ActorGhost):
-    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active):
-        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active)
+    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder):
+        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
         self.feature_subtype = Types.SELLER
         self.base_phrase = None
         self.good_gift_phrase = None
@@ -272,8 +273,8 @@ class SellerGhost(ActorGhost):
 
 
 class FriendGhost(ActorGhost):
-    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active):
-        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active)
+    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder):
+        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
         self.feature_subtype = Types.FRIEND
         self.base_phrase = None
         self.good_gift_phrase = None
@@ -318,8 +319,8 @@ class FriendGhost(ActorGhost):
 
 
 class BirdGhost(ActorGhost):
-    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active):
-        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active)
+    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder):
+        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
         self.feature_subtype = Types.BIRD
         self.proximity_x_trigger = 2
         self.proximity_y_trigger = 2
@@ -422,8 +423,8 @@ class BirdGhost(ActorGhost):
         pass
 
 class JayGhost(BirdGhost):
-    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active):
-        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active)
+    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder):
+        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
         self.feature_subtype = Types.BIRD
         self.proximity_x_trigger = 0
         self.proximity_y_trigger = 0
@@ -454,8 +455,8 @@ class JayGhost(BirdGhost):
 
 
 class PropGhost(FeatureGhost):
-    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active):
-        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active)
+    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder):
+        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
         self.feature_type = Types.PROP
         self.feature_subtype = Types.PROP
 
@@ -490,23 +491,23 @@ class PropGhost(FeatureGhost):
 
 
 class HuskGhost(PropGhost):
-    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active):
-        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active)
+    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder):
+        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
         self.feature_type = Types.PROP
         self.feature_subtype = Types.PROP
 
 
 class FeederGhost(PropGhost):
-    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active):
-        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active)
+    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder):
+        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
         self.feature_type = Types.PROP
         self.feature_subtype = Types.FEEDER
         self.filled_with_seed = False
 
 
 class DecoGhost(FeatureGhost):
-    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active):
-        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active)
+    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder):
+        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
         self.feature_type = Types.DECO
         self.feature_subtype = Types.DECO
 

@@ -3202,13 +3202,13 @@ class CharacterSpritesheetViewMenuGhost(MenuGhost):
         self.shifts = 0
         self.max_displayed_items = 14
         self.currently_displayed_items = []
-        self.spritesheet_images_dict = {}
+        self.sheet_holder_images_dict = {}
         self.currently_selected_spritesheet = 0
         self.functions_list = ["Rename", "Delete"]
         self.setup_buttons_list()
 
     def prepare_menu_for_display(self, details):
-        self.spritesheet_images_dict = self.gc.gs.gd.get_character_spritesheet_dict()
+        self.sheet_holder_images_dict = self.gc.gs.gd.get_all_sheet_holders_of_type("character")
 
     def generate_menu_information_package(self):
         cursor_at = self.cursor_at
@@ -3218,15 +3218,16 @@ class CharacterSpritesheetViewMenuGhost(MenuGhost):
         # setting up parts selection list
         spritesheet_image_pass = []
         name_text_pass = []
-        sheet_image_keys = self.spritesheet_images_dict.keys()
+        sheet_image_keys = self.sheet_holder_images_dict.keys()
 
         for sheet_name in sheet_image_keys:
-            sheet_object = self.spritesheet_images_dict[sheet_name]
+            sheet_object = self.sheet_holder_images_dict[sheet_name]
+            spritesheet_object = sheet_object.spritesheet
 
-            name_text = ComponentPass(sheet_object.sheet_name, None)
+            name_text = ComponentPass(sheet_name, None)
             name_text_pass.append(name_text)
 
-            passer = ComponentPass(sheet_object.spritesheet_object.sheet, None)
+            passer = ComponentPass(spritesheet_object.sheet, None)
             spritesheet_image_pass.append(passer)
 
         functions_text_pass = []
@@ -3253,10 +3254,10 @@ class CharacterSpritesheetViewMenuGhost(MenuGhost):
         if 0 < self.currently_selected_spritesheet:
             self.currently_selected_spritesheet -= 1
         else:
-            self.currently_selected_spritesheet = len(self.spritesheet_images_dict.keys()) - 1
+            self.currently_selected_spritesheet = len(self.sheet_holder_images_dict.keys()) - 1
 
     def cursor_right(self, details=None):
-        if len(self.spritesheet_images_dict.keys()) - 1 > self.currently_selected_spritesheet:
+        if len(self.sheet_holder_images_dict.keys()) - 1 > self.currently_selected_spritesheet:
             self.currently_selected_spritesheet += 1
         else:
             self.currently_selected_spritesheet = 0
@@ -3275,8 +3276,8 @@ class CharacterSpritesheetViewMenuGhost(MenuGhost):
         self.button_list["Delete"] = delete_button
 
     def delete_sheet(self, details):
-        character_spritesheet_object = self.spritesheet_images_dict[list(self.spritesheet_images_dict.keys())[self.currently_selected_spritesheet]]
-        file_name = character_spritesheet_object.sheet_image_name
+        character_sheet_holder_object = self.sheet_holder_images_dict[list(self.sheet_holder_images_dict.keys())[self.currently_selected_spritesheet]]
+        file_name = character_sheet_holder_object.item_name + "_spritesheet.png"
         source_path = "assets/spritesheets/feature_spritesheets/character_spritesheets/" + file_name
         destination_path = "assets/spritesheets/feature_spritesheets/character_spritesheets_deleted"
 
@@ -3284,13 +3285,13 @@ class CharacterSpritesheetViewMenuGhost(MenuGhost):
         shutil.move(source_path, destination_path)
 
         # Delete item from game data
-        self.gc.gs.gd.delete_character_spritesheet_from_dict(character_spritesheet_object.sheet_name)
+        self.gc.gs.gd.delete_sheet_holder_from_dict("character", character_sheet_holder_object.item_name)
 
         # Redo this menu
         self.prepare_menu_for_display({})
 
         # ensure that we didn't mess up currently selected number
-        if len(self.spritesheet_images_dict.keys()) - 1 < self.currently_selected_spritesheet:
+        if len(self.sheet_holder_images_dict.keys()) - 1 < self.currently_selected_spritesheet:
             self.currently_selected_spritesheet = 0
 
 
@@ -3391,14 +3392,15 @@ class SpritesheetChooserMenuGhost(MenuGhost):
         self.shifts = 0
         self.max_displayed_items = 14
         self.currently_displayed_items = []
-        self.spritesheet_images_dict = {}
+        self.sheet_holder_images_dict = {}
         self.currently_selected_spritesheet = 0
         self.functions_list = ["Select", "Cancel"]
         self.setup_buttons_list()
 
     def prepare_menu_for_display(self, details):
-        self.spritesheet_images_dict = self.gc.gs.gd.get_character_spritesheet_dict()
-        self.currently_selected_spritesheet = list(self.spritesheet_images_dict.keys()).index(details["current_sprite_sheet"])
+        self.sheet_holder_images_dict = self.gc.gs.gd.get_all_sheet_holders_of_type("character")
+        print(list(self.sheet_holder_images_dict.keys()))
+        self.currently_selected_spritesheet = list(self.sheet_holder_images_dict.keys()).index(details["current_sprite_sheet"])
 
     def generate_menu_information_package(self):
         cursor_at = self.cursor_at
@@ -3408,15 +3410,16 @@ class SpritesheetChooserMenuGhost(MenuGhost):
         # setting up parts selection list
         spritesheet_image_pass = []
         name_text_pass = []
-        sheet_image_keys = self.spritesheet_images_dict.keys()
+        sheet_image_keys = self.sheet_holder_images_dict.keys()
 
         for sheet_name in sheet_image_keys:
-            sheet_object = self.spritesheet_images_dict[sheet_name]
+            sheet_object = self.sheet_holder_images_dict[sheet_name]
+            spritesheet_object = sheet_object.spritesheet
 
-            name_text = ComponentPass(sheet_object.sheet_name, None)
+            name_text = ComponentPass(sheet_name, None)
             name_text_pass.append(name_text)
 
-            passer = ComponentPass(sheet_object.spritesheet_object.sheet, None)
+            passer = ComponentPass(spritesheet_object.sheet, None)
             spritesheet_image_pass.append(passer)
 
         functions_text_pass = []
@@ -3442,7 +3445,7 @@ class SpritesheetChooserMenuGhost(MenuGhost):
         self.gc.gs.ms.get_menu_ghost(self.master_menu).do_option({"chosen_operation": "change_spritesheet", "new_spritesheet_name": chosen_sheet})
 
     def get_current_menu_item(self):
-        dict_keys = self.spritesheet_images_dict.keys()
+        dict_keys = self.sheet_holder_images_dict.keys()
         menu_selection = list(dict_keys)[self.currently_selected_spritesheet]
         return menu_selection
 
@@ -3450,10 +3453,10 @@ class SpritesheetChooserMenuGhost(MenuGhost):
         if 0 < self.currently_selected_spritesheet:
             self.currently_selected_spritesheet -= 1
         else:
-            self.currently_selected_spritesheet = len(self.spritesheet_images_dict.keys()) - 1
+            self.currently_selected_spritesheet = len(self.sheet_holder_images_dict.keys()) - 1
 
     def cursor_right(self, details=None):
-        if len(self.spritesheet_images_dict.keys()) - 1 > self.currently_selected_spritesheet:
+        if len(self.sheet_holder_images_dict.keys()) - 1 > self.currently_selected_spritesheet:
             self.currently_selected_spritesheet += 1
         else:
             self.currently_selected_spritesheet = 0
@@ -3472,22 +3475,22 @@ class SpritesheetChooserMenuGhost(MenuGhost):
         self.button_list["Select"] = select_button
 
     def delete_sheet(self, details):
-        character_spritesheet_object = self.spritesheet_images_dict[list(self.spritesheet_images_dict.keys())[self.currently_selected_spritesheet]]
-        file_name = character_spritesheet_object.sheet_image_name
-        source_path = "assets/spritesheets/feature_spritesheets/character_spritesheets/" + file_name
+        character_sheet_holder_object = self.sheet_holder_images_dict[list(self.sheet_holder_images_dict.keys())[self.currently_selected_spritesheet]]
+        file_name = character_sheet_holder_object.sheet_image_name
+        source_path = "assets/spritesheets/feature_spritesheets/character_spritesheets/" + file_name + "_spritesheet.png"
         destination_path = "assets/spritesheets/feature_spritesheets/character_spritesheets_deleted"
 
         # Move the file
         shutil.move(source_path, destination_path)
 
         # Delete item from game data
-        self.gc.gs.gd.delete_character_spritesheet_from_dict(character_spritesheet_object.sheet_name)
+        self.gc.gs.gd.delete_sheet_holder_from_dict("character", character_sheet_holder_object.item_name)
 
         # Redo this menu
         self.prepare_menu_for_display({})
 
         # ensure that we didn't mess up currently selected number
-        if len(self.spritesheet_images_dict.keys()) - 1 < self.currently_selected_spritesheet:
+        if len(self.sheet_holder_images_dict.keys()) - 1 < self.currently_selected_spritesheet:
             self.currently_selected_spritesheet = 0
 
 

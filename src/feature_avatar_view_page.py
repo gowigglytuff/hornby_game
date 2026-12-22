@@ -78,6 +78,7 @@ class PlayerAvatar(object):
         self.currently_animating = False
         self.current_animation = None
 
+
 class FeatureAvatar(object):
     def __init__(self, species, image_x, image_y, unique_name, base_size_x, base_size_y, spawn_facing):
         self.species = species
@@ -184,8 +185,9 @@ class PropAvatar(FeatureAvatar):
         self.current_animation = animation_object
         self.currently_animating = True
 
+
 class CharacterAvatar(FeatureAvatar):
-    def __init__(self, species, image_x, image_y, unique_id, base_size_x, base_size_y, spawn_facing):
+    def __init__(self, species, image_x, image_y, unique_id, base_size_x, base_size_y, spawn_facing, sheet_name):
         super().__init__(species, image_x, image_y, unique_id, base_size_x, base_size_y, spawn_facing)
         self.feature_type = Types.ACTOR
         self.character_frame_x = 32
@@ -194,6 +196,7 @@ class CharacterAvatar(FeatureAvatar):
         self.bubble_text = "Fuck"
         self.showing_bubble = False
         self.bubble_volume = "shout"
+        self.sheet_name = sheet_name
         self.run_setup(base_size_x, base_size_y, "character_spritesheets")
 
         self.animation_list = {"walk_front": WalkyAnimationy(Direction.DOWN),
@@ -227,6 +230,24 @@ class CharacterAvatar(FeatureAvatar):
     def whisper(self, text):
         self.bubble_text = text
         self.showing_bubble = True
+
+    def set_spritesheet(self, spritesheet_file, sheet_name=None):
+        if sheet_name:
+            spritesheet_name = sheet_name
+        else:
+            spritesheet_name = self.species
+        self.spritesheet = Spritesheet(self.species + "_base_spritesheet", "assets/spritesheets/feature_spritesheets/" + spritesheet_file +"/" + spritesheet_name + "_spritesheet.png", self.character_frame_x, self.character_frame_y)
+        self.spritesheet_name = spritesheet_name
+        self.set_currently_selected_image()
+        self.face_image = self.get_face_image()
+
+    def run_setup(self, base_size_x, base_size_y, spritesheet_file_name):
+        self.set_spritesheet(spritesheet_file_name)
+        # self.image_offset_y = self.character_frame_y - GameSettings.TILESIZE*3/4 - (base_size_y * GameSettings.TILESIZE - GameSettings.TILESIZE)
+        basic_y_offset = GameSettings.TILESIZE - GameSettings.TILESIZE*2/4 + GameSettings.TILESIZE*1/4
+        self.image_offset_y = basic_y_offset + ((base_size_y - 1) * GameSettings.TILESIZE)
+        self.image_offset_x = (base_size_x*GameSettings.TILESIZE - self.character_frame_x)/2
+        self.face_feature(self.spawn_facing)
 
 
 class BirdAvatar(FeatureAvatar):
