@@ -239,3 +239,8 @@ class Mundane(object):
     def split_str_upto_first_underscore(cls, text):
         result = text.split('_', 1)[0]
         return result
+
+    @classmethod
+    def split_str_by_ampersand(cls, text):
+        result = text.split('&')
+        return result

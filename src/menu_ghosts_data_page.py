@@ -3328,9 +3328,8 @@ class SelectedFeatureViewMenuGhost(MenuGhost):
         if self.selected_feature_unique_name:
             feature_avatar = self.gc.gs.gv.get_feature_avatar(self.selected_feature_unique_name)
             if details["chosen_operation"] == "change_spritesheet":
-                feature_avatar.set_spritesheet("character_spritesheets", details["new_spritesheet_name"])
-                self.selected_feature_display_image = copy.copy(feature_avatar.spritesheet).get_image(0, 0)
-
+                feature_avatar.set_sheet(details["new_spritesheet_name"])
+                self.set_current_feature(self.selected_feature_unique_name)
             else:
                 print(details)
         else:
@@ -3338,8 +3337,9 @@ class SelectedFeatureViewMenuGhost(MenuGhost):
 
     def set_current_feature(self, feature_unique_name):
         feature_avatar = self.gc.gs.gv.get_feature_avatar(feature_unique_name)
+        character_image = self.gc.gs.gv.get_character_image(feature_avatar, 0, 0)
         self.selected_feature_unique_name = feature_unique_name
-        self.selected_feature_display_image = copy.copy(feature_avatar.spritesheet).get_image(0, 0)
+        self.selected_feature_display_image = character_image
 
     def unset_current_feature(self):
         self.selected_feature_unique_name = None

@@ -149,16 +149,16 @@ class GameView(object):
 
     def update_mouse_hover_colour(self, colour):
         RED = (200, 0, 0)
-        BLUE = (0, 0, 200)
+        GREEN = (0, 200, 0)
         WHITE = (255, 255, 255)
         if colour == "blue":
-            fill = BLUE
+            fill = GREEN
         elif colour == "red":
             fill = RED
         else:
             fill = WHITE
         self.mouse_hover_image.fill(fill)
-        self.mouse_hover_image.set_alpha(128)
+        self.mouse_hover_image.set_alpha(160)
 
     def set_mouse_hover_to_default(self):
         self.mouse_hover_image = pygame.Surface((32, 32))
@@ -212,13 +212,29 @@ class GameView(object):
 
         return box_image, bubble_x_loc, bubble_y_loc, item_text, text_x_loc, text_y_loc
 
+    def get_character_image(self, feature_avatar, image_x, image_y):
+        sheet_holder = self.game_data.get_sheet_holder("character", feature_avatar.sheet_name)
+        spritesheet = sheet_holder.spritesheet
+        image = spritesheet.get_image(image_x, image_y)
+        return image
+
+    def get_character_face_image(self, feature_avatar):
+        sheet_holder = self.game_data.get_sheet_holder("character", feature_avatar.sheet_name)
+        spritesheet = sheet_holder.spritesheet
+        face = spritesheet.get_image(0, 0).subsurface(4, 11, 24, 24)
+        face_image = pygame.transform.scale(face, [24 * 4, 24 * 4])
+        return face_image
+
     # region DRAWING FEATURES
     def draw_feature(self, feature_avatar):
         camera_x = -self.camera[0] + self.base_locator_x * GameSettings.TILESIZE
         camera_y = -self.camera[1] + self.base_locator_y * GameSettings.TILESIZE
         feature_loc_x = camera_x + (feature_avatar.image_x - 1) * self.square_size[0] + feature_avatar.image_offset_x
         feature_loc_y = camera_y + (feature_avatar.image_y - 1) * self.square_size[1] - feature_avatar.image_offset_y
-        self.screen.blit(feature_avatar.current_image_selected, (feature_loc_x, feature_loc_y))
+        if feature_avatar.feature_subtype == Types.CHARACTER:
+            self.screen.blit(self.get_character_image(feature_avatar, feature_avatar.current_image_x, feature_avatar.current_image_y), (feature_loc_x, feature_loc_y))
+        else:
+            self.screen.blit(feature_avatar.current_image_selected, (feature_loc_x, feature_loc_y))
 
         if feature_avatar.feature_type == Types.ACTOR:
             if feature_avatar.showing_bubble:
@@ -646,7 +662,7 @@ class AnimationManager(object):
             animator.current_image_x = animation_result[2]
         if animation_result[3] is not None:
             animator.current_image_y = animation_result[3]
-        animator.set_currently_selected_image()
+        # animator.set_currently_selected_image()
         self.gv.camera[0] += animation_result[0]
         self.gv.camera[1] += animation_result[1]
         player_avatar = self.gv.get_player_avatar()

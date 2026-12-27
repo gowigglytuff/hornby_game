@@ -349,7 +349,7 @@ class GameState(object):
 
                 details = {"speaker_name": "Jane",
                            "friendship_level": 3,
-                           "face_image": character_talking_to_avatar.face_image,
+                           "face_image": self.gv.get_character_face_image(character_talking_to_avatar),
                            "speaker_unique_name": "Jane",
                            "phrase": ["Hi there, I hope that you're having an amazing day!"]}
 
@@ -953,7 +953,7 @@ class GameData(object):
         self.outfit_data_list = {}
         self.animation_list = {}
 
-        self.prop_spritesheet_list = {}
+        self.prop_sheet_holder_list = {}
         self.character_sheet_holder_list = {}
         self.bird_sheet_holder_list = {}
         self.deco_sheet_holder_list = {}
@@ -962,27 +962,41 @@ class GameData(object):
         self.key_item_data_list = {}
         self.bird_page_data_list = {}
 
-        self.character_spritesheets_dict = {}
+        # self.character_spritesheets_dict = {}
+
+    def get_sheet_holder_list(self, type):
+        if type == "prop":
+            chosen_list = self.prop_sheet_holder_list
+        elif type == "character":
+            chosen_list = self.character_sheet_holder_list
+        elif type == "bird":
+            chosen_list = self.bird_sheet_holder_list
+        elif type == "deco":
+            chosen_list = self.deco_sheet_holder_list
+        else:
+            chosen_list = self.character_sheet_holder_list
+        return chosen_list
 
     def add_sheet_holder(self, type, sheet_holder_name, sheet_holder_object):
-        chosen_list = getattr(self, type + "_sheet_holder_list")
+        print(sheet_holder_name)
+        chosen_list = self.get_sheet_holder_list(type)
         chosen_list[sheet_holder_name] = sheet_holder_object
 
     def get_sheet_holder(self, type, sheet_holder_name):
-        chosen_list = getattr(self, type + "_sheet_holder_list")
+        chosen_list = self.get_sheet_holder_list(type)
         chosen_sheet = chosen_list[sheet_holder_name]
         return chosen_sheet
 
     def get_all_sheet_holders_of_type(self, type):
-        chosen_list = getattr(self, type + "_sheet_holder_list")
+        chosen_list = self.get_sheet_holder_list(type)
         return chosen_list
 
     def delete_sheet_holder_from_dict(self, type, sheet_holder_name):
-        chosen_list = getattr(self, type + "_sheet_holder_list")
+        chosen_list = self.get_sheet_holder_list(type)
         del chosen_list[sheet_holder_name]
 
-    def delete_character_spritesheet_from_dict(self, sheet_name):
-        del self.character_spritesheets_dict[sheet_name]
+    # def delete_character_spritesheet_from_dict(self, sheet_name):
+    #     del self.character_spritesheets_dict[sheet_name]
 
     def get_terrain_number_or_word(self, number, word):
         word_result = None
@@ -1052,17 +1066,17 @@ class GameData(object):
     def add_outfit_data(self, outfit_name, outfit_object):
         self.outfit_data_list[outfit_name] = outfit_object
 
-    def add_character_spritesheet(self, sheet_name, sheet_image):
-        self.character_spritesheets_dict[sheet_name] = FeatureSpritesheet(self, sheet_name, sheet_image)
+    # def add_character_spritesheet(self, sheet_name, sheet_image):
+    #     self.character_spritesheets_dict[sheet_name] = FeatureSpritesheet(self, sheet_name, sheet_image)
 
-    def import_all_character_spritesheets(self):
-        spritesheets_path = "assets/spritesheets/feature_spritesheets/character_spritesheets/"
-
-        spritesheets_list = Mundane.get_file_names_from_directory(spritesheets_path)
-
-        for item in spritesheets_list:
-            name = Mundane.split_str_upto_first_underscore(item)
-            self.add_character_spritesheet(name, item)
+    # def import_all_character_spritesheets(self):
+    #     spritesheets_path = "assets/spritesheets/feature_spritesheets/character_spritesheets/"
+    #
+    #     spritesheets_list = Mundane.get_file_names_from_directory(spritesheets_path)
+    #
+    #     for item in spritesheets_list:
+    #         name = Mundane.split_str_upto_first_underscore(item)
+    #         self.add_character_spritesheet(name, item)
 
 
 

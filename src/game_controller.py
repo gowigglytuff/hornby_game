@@ -673,10 +673,11 @@ class GameController(Controller):
             self.game.set_active_keyboard_manager(InGameKeyboardManager.ID)
         elif action_name == "dialogue":
             character_talking_to_avatar = self.gs.gv.get_feature_avatar("Cowboy_2")
+            face_image = self.gs.gv.get_character_face_image(character_talking_to_avatar)
 
             details = {"speaker_name": "Jane",
                        "friendship_level": 3,
-                       "face_image": character_talking_to_avatar.face_image,
+                       "face_image": face_image,
                        "speaker_unique_name": "Jane",
                        "phrase": ["Hi there, I hope that you're having an amazing day!"]}
 
@@ -813,7 +814,7 @@ class GameController(Controller):
         selected_phrase = self.gs.get_feature_ghost(character_talking_to_ghost.unique_name).base_phrase
         details = {"speaker_name": self.gs.get_feature_display_name(character_talking_to_ghost.unique_name),
                    "friendship_level": character_talking_to_ghost.friendship_level,
-                   "face_image": character_talking_to_avatar.face_image,
+                   "face_image": self.gs.gv.get_character_face_image(character_talking_to_avatar),
                    "actor_type": character_talking_to_ghost.feature_subtype,
                    "speaker_unique_name": character_talking_to_ghost.unique_name,
                    "phrase": [selected_phrase],
@@ -840,7 +841,7 @@ class GameController(Controller):
 
         follow_up_details = {"speaker_name": self.gs.get_feature_display_name(character_talking_to_ghost.unique_name),
                    "friendship_level": character_talking_to_ghost.friendship_level,
-                   "face_image": character_talking_to_avatar.face_image,
+                   "face_image": self.gs.gv.get_character_face_image(character_talking_to_avatar),
                    "actor_type": character_talking_to_ghost.feature_subtype,
                    "speaker_unique_name": character_talking_to_ghost.unique_name}
 
@@ -850,7 +851,7 @@ class GameController(Controller):
 
         details = {"speaker_name": self.gs.get_feature_display_name(character_talking_to_ghost.unique_name),
                    "friendship_level": character_talking_to_ghost.friendship_level,
-                   "face_image": character_talking_to_avatar.face_image,
+                   "face_image": self.gs.gv.get_character_face_image(character_talking_to_avatar),
                    "phrase": ["What can I do for you today?"],
                    "actor_type": character_talking_to_ghost.feature_subtype,
                    "speaker_unique_name": character_talking_to_ghost.unique_name,
@@ -879,7 +880,7 @@ class GameController(Controller):
         details = {"speaker_name": self.gs.get_feature_display_name(character_talking_to_ghost.unique_name),
                    "friendship_level": character_talking_to_ghost.friendship_level,
                    "actor_type": character_talking_to_ghost.feature_subtype,
-                   "face_image": character_talking_to_avatar.face_image,
+                   "face_image": self.gs.gv.get_character_face_image(character_talking_to_avatar),
                    "speaker_unique_name": character_talking_to_ghost.unique_name}
 
         self.gs.gc.menu_controller.set_menu(ConversationOptionsMenuGhost.BASE, details)
@@ -1410,7 +1411,7 @@ class SceneManager(object): #TODO: Work on this mess!!
 
                 details = {"speaker_name": "Cowboy_3",
                            "friendship_level": 3,
-                           "face_image": character_talking_to_avatar.face_image,
+                           "face_image": self.gc.gs.gv.get_character_face_image(character_talking_to_avatar),
                            "speaker_unique_name": "Jane",
                            "phrase": ["Hi there, I hope that you're having an amazing day!"]}
 

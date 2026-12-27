@@ -55,7 +55,9 @@ class Spritesheet(object):
 
 
 class SheetHolder(object):
-    def __init__(self, item_name, feature_type, spritesheet):
+    def __init__(self, item_name, feature_type, spritesheet, number_images_x, number_images_y):
         self.item_name = item_name
         self.feature_type = feature_type
         self.spritesheet = spritesheet
+        self.number_images_x = number_images_x
+        self.number_images_y = number_images_y

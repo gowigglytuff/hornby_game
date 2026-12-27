@@ -3,7 +3,6 @@ import os
 
 import pygame
 
-from feature_avatar_view_page import PlayerAvatar, JayAvatar
 from definitions import Direction, Types, GameSettings, Mundane
 from feature_ghost_data_page import PlayerGhost, JayGhost, FeatureTransition
 
@@ -265,15 +264,24 @@ def install_all_data(gc, bc, gs):
     def install_spritesheets(gc, gs):
         character_spritesheets = Mundane.get_file_names_from_directory("assets/spritesheets/feature_spritesheets/character_spritesheets/")
         bird_spritesheets = Mundane.get_file_names_from_directory("assets/spritesheets/feature_spritesheets/bird_spritesheets/")
-        prop_spritesheets = Mundane.get_file_names_from_directory("assets/spritesheets/feature_spritesheets/prop_spritesheets/")
-        print(character_spritesheets)
+        prop_spritesheets = Mundane.get_file_names_from_directory("assets/spritesheets/feature_spritesheets/prop_spritesheets_2/")
         for file_name in character_spritesheets:
-            print(file_name)
             # image = pygame.image.load("assets/spritesheets/feature_spritesheets/character_spritesheets/" + file_name).convert_alpha()
             spritesheet = Spritesheet("player_base_spritesheet", "assets/spritesheets/feature_spritesheets/character_spritesheets/" + file_name, 32, 48)
             name = Mundane.split_str_upto_first_underscore(file_name)
-            sheet_holder = SheetHolder(name, Types.CHARACTER, spritesheet)
+            sheet_holder = SheetHolder(name, Types.CHARACTER, spritesheet, 4, 4)
             gc.game_data.add_sheet_holder("character", name, sheet_holder)
+
+        for file_name in prop_spritesheets:
+            initial_split_string = Mundane.split_str_upto_first_underscore(file_name)
+            secondary_split_string = Mundane.split_str_by_ampersand(initial_split_string)
+            print(secondary_split_string)
+            name = secondary_split_string[0]
+            frames_x_size = int(secondary_split_string[1])
+            frames_y_size = int(secondary_split_string[2])
+            spritesheet = Spritesheet("player_base_spritesheet", "assets/spritesheets/feature_spritesheets/prop_spritesheets_2/" + file_name, frames_x_size, frames_y_size)
+            sheet_holder = SheetHolder(name, Types.CHARACTER, spritesheet, spritesheet.sheet.get_width()/frames_x_size, spritesheet.sheet.get_height()/frames_y_size)
+            gc.game_data.add_sheet_holder("prop", name, sheet_holder)
 
     def install_player_avatar(gc, gs):
         related_ghost = gs.get_player_ghost()
