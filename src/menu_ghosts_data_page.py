@@ -1296,7 +1296,6 @@ class ChatMenuGhost(MenuGhost):
             for line in range(remaining_phrases):
                 self.menu_item_list.append(self.current_phrase.pop(0))
             for line in range(3 - remaining_phrases):
-                print("line add")
                 self.menu_item_list.append("")
 
         elif len(self.current_phrase) == 0:
@@ -3079,13 +3078,10 @@ class ObjectivesCompleterList(MenuGhost):
         end_index = (current_page - 1) * self.items_per_page + self.items_per_page
         self.current_page_items = self.currently_displayed_items[start_index:end_index]
         list_length = len(self.current_page_items)
-        print(self.current_page_items, list_length)
         if list_length < self.items_per_page:
             spots_to_add = self.items_per_page - list_length
             for index, item in enumerate(range(spots_to_add)):
                 self.current_page_items.append({"item": "-", "check": "-", "true_index": None, "current_index": spots_to_add + index})
-        print(self.current_page_items, list_length)
-
 
     def check_box(self, box_number):
         if self.current_page_items[box_number]["item"] != "-":
@@ -3320,7 +3316,7 @@ class SelectedFeatureViewMenuGhost(MenuGhost):
         if self.selected_feature_unique_name:
             if details["chosen_operation"] == "Image":
                 feature_avatar = self.gc.gs.gv.get_feature_avatar(self.selected_feature_unique_name)
-                self.gc.menu_controller.set_menu(SpritesheetChooserMenuGhost.BASE, {"master_menu": SelectedFeatureViewMenuGhost.BASE, "current_sprite_sheet": feature_avatar.spritesheet_name})
+                self.gc.menu_controller.set_menu(SpritesheetChooserMenuGhost.BASE, {"master_menu": SelectedFeatureViewMenuGhost.BASE, "current_sprite_sheet": feature_avatar.sheet_name, "current_spritesheet_type": feature_avatar.feature_type})
             else:
                 self.do_option(details)
 
@@ -3337,9 +3333,15 @@ class SelectedFeatureViewMenuGhost(MenuGhost):
 
     def set_current_feature(self, feature_unique_name):
         feature_avatar = self.gc.gs.gv.get_feature_avatar(feature_unique_name)
-        character_image = self.gc.gs.gv.get_character_image(feature_avatar, 0, 0)
+        feature_ghost = self.gc.gs.get_feature_ghost(feature_unique_name)
+        if feature_ghost.feature_type == Types.CHARACTER:
+            feature_image = self.gc.gs.gv.get_character_image(feature_avatar, 0, 0)
+        elif feature_ghost.feature_type == Types.PROP:
+            feature_image = self.gc.gs.gv.get_prop_image(feature_avatar, 0, 0)
+        else:
+            feature_image = None
         self.selected_feature_unique_name = feature_unique_name
-        self.selected_feature_display_image = character_image
+        self.selected_feature_display_image = feature_image
 
     def unset_current_feature(self):
         self.selected_feature_unique_name = None
@@ -3398,8 +3400,10 @@ class SpritesheetChooserMenuGhost(MenuGhost):
         self.setup_buttons_list()
 
     def prepare_menu_for_display(self, details):
-        self.sheet_holder_images_dict = self.gc.gs.gd.get_all_sheet_holders_of_type("character")
-        print(list(self.sheet_holder_images_dict.keys()))
+        if details["current_spritesheet_type"] == Types.CHARACTER:
+            self.sheet_holder_images_dict = self.gc.gs.gd.get_all_sheet_holders_of_type("character")
+        elif details["current_spritesheet_type"] == Types.PROP:
+            self.sheet_holder_images_dict = self.gc.gs.gd.get_all_sheet_holders_of_type("prop")
         self.currently_selected_spritesheet = list(self.sheet_holder_images_dict.keys()).index(details["current_sprite_sheet"])
 
     def generate_menu_information_package(self):

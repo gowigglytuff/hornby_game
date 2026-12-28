@@ -1,7 +1,7 @@
-﻿species,Cardboard_Boxes_1,display_name,Cardboard_Boxes_1,function,None,spawn_room,Cityblock,spawn_x,25,spawn_y,12,spawn_facing,Down,spawn_active,,assigned_sheet_holder,Cardboard_Boxes_1
-species,Cardboard_Boxes_2,display_name,Cardboard_Boxes_2,function,None,spawn_room,Cityblock,spawn_x,25,spawn_y,11,spawn_facing,Down,spawn_active,,assigned_sheet_holder,Cardboard_Boxes_2
-species,Cardboard_Boxes_3,display_name,Cardboard_Boxes_3,function,None,spawn_room,Cityblock,spawn_x,23,spawn_y,12,spawn_facing,Down,spawn_active,,assigned_sheet_holder,Cardboard_Boxes_3
-species,Cardboard_Boxes_4,display_name,Cardboard_Boxes_4,function,None,spawn_room,Cityblock,spawn_x,23,spawn_y,17,spawn_facing,Down,spawn_active,,assigned_sheet_holder,Cardboard_Boxes_4
+﻿species,Cardboard_Boxes_1,display_name,Cardboard_Boxes_1,function,None,spawn_room,Cityblock,spawn_x,25,spawn_y,12,spawn_facing,Down,spawn_active,,assigned_sheet_holder,CardboardBoxes1
+species,Cardboard_Boxes_2,display_name,Cardboard_Boxes_2,function,None,spawn_room,Cityblock,spawn_x,25,spawn_y,11,spawn_facing,Down,spawn_active,,assigned_sheet_holder,CardboardBoxes2
+species,Cardboard_Boxes_3,display_name,Cardboard_Boxes_3,function,None,spawn_room,Cityblock,spawn_x,23,spawn_y,12,spawn_facing,Down,spawn_active,,assigned_sheet_holder,CardboardBoxes3
+species,Cardboard_Boxes_4,display_name,Cardboard_Boxes_4,function,None,spawn_room,Cityblock,spawn_x,23,spawn_y,17,spawn_facing,Down,spawn_active,,assigned_sheet_holder,CardboardBoxes4
 species,Tire,display_name,Tire,function,None,spawn_room,Cityblock,spawn_x,25,spawn_y,14,spawn_facing,Down,spawn_active,,assigned_sheet_holder,Tire
 species,Garbagecan,display_name,Garbagecan,function,None,spawn_room,Cityblock,spawn_x,25,spawn_y,18,spawn_facing,Down,spawn_active,yes,assigned_sheet_holder,Garbagecan
 species,Garbagecan,display_name,Garbagecan,function,None,spawn_room,Cityblock,spawn_x,23,spawn_y,16,spawn_facing,Down,spawn_active,yes,assigned_sheet_holder,Garbagecan

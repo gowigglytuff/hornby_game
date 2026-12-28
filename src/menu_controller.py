@@ -128,8 +128,6 @@ class MenuController(object):
         if menu_name == ChatMenuGhost.BASE:
             selected_menu.set_current_phrase(details["phrase"])
 
-        print(menu_name)
-
         self.controller.game.set_active_keyboard_manager(InMenuKeyboardManager.ID)
         selected_menu.gc.gs.ms.add_menu_to_stack(menu_name)
         selected_menu.once_set_actions()

@@ -347,7 +347,14 @@ class Controller(object):
                                   21: "Ocean_Spray", 22: "Willow", 23: "White_Poplar", 24: "Rail_Vertical",
                                   25: "Rail_Horizontal", 26: "Rail_Bottom_Left", 27: "Rail_Bottom_Right", 28: "Rail_Top_Left",
                                   29: "Rail_Top_Right", 30: "Rail_Vertical", 31: "Rail_Vertical", 32: "Rail_Vertical"}
-
+        sheet_reference_dict = {0: "Pine", 1: "AppleTree", 2: "Oak", 3: "Arbutus", 4: "Rock",
+                                  5: "SmallRock", 6: "SmallCraig", 7: "Fir", 8: "FenceVertical",
+                                  9: "FenceHorizontal", 10: "FenceBottomLeft", 11: "FenceBottomRight", 12: "FenceTopLeft",
+                                  13: "FenceTopRight", 14: "FenceCenter", 15: "", 16: "ScotchBroom",
+                                  17: "Hawthorn", 18: "Cottonwood", 19: "Alder", 20: "NootkaRose",
+                                  21: "OceanSpray", 22: "Willow", 23: "WhitePoplar", 24: "RailVertical",
+                                  25: "RailHorizontal", 26: "RailBottomLeft", 27: "RailBottomRight", 28: "RailTopLeft",
+                                  29: "RailTopRight", 30: "RailVertical", 31: "RailVertical", 32: "RailVertical"}
         feature_list = []
 
         row_counter = 0
@@ -361,16 +368,14 @@ class Controller(object):
                     y = row_counter
                     feature_list.append((x, y, feature_reference_dict[item]))
 
-        feature_dict = {"species": 1, "display_name": 1, "function": "None", "spawn_room": 1, "spawn_x": 1, "spawn_y": 1, "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "None"}
-
         for item in feature_list:
+            index = next((k for k, v in feature_reference_dict.items() if v == item[2]), None)
             object_class = self.gs.gd.get_feature_class(item[2])
             spawn_facing = Direction.DOWN
             unique_name = item[2] + "_" + str(GameSettings.get_unique_ID())
-            feature_ghost_object = object_class(self.gs, unique_name, item[2], "None", room_name, item[0], item[1],  spawn_facing, "yes", item[2])
+            feature_ghost_object = object_class(self.gs, unique_name, item[2], "None", room_name, item[0], item[1],  spawn_facing, "yes", sheet_reference_dict[index])
 
             self.gs.add_feature_ghost(unique_name, feature_ghost_object)
-            test = self.gs.get_feature_ghost(unique_name)
 
     def import_pages_from_csv(self, filename):
         feature_data = self.process_features_from_csv(filename)
@@ -1789,7 +1794,6 @@ class LevelBuilder(object):
             chosen_feature = self.fetch_feature_from_mouse_click(selected_room, tile_x, tile_y)
             if chosen_feature:
                 self.select_feature(chosen_feature)
-                print("selected: " + chosen_feature)
 
     def act_on_map_right_click(self, selected_room, tile_x, tile_y):
         if self.selected_feature:

@@ -199,7 +199,6 @@ class Mundane(object):
 
     @classmethod
     def get_file_names_from_directory(cls, dir_path):
-        # print(os.listdir(dir_path))
         # Filter to get names of files only
         files = [f for f in os.listdir(dir_path) if os.path.isfile(os.path.join(dir_path, f))]
         return files

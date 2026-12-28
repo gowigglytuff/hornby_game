@@ -117,7 +117,6 @@ class GameView(object):
             self.mouse_hover_location = (x, y)
             if self.check_if_mew_mouse_hover_tile():
                 if self.gs.bc.lb.selected_feature:
-                    print(int(self.mouse_hover_location[0]/GameSettings.TILESIZE), int(self.mouse_hover_location[1]/GameSettings.TILESIZE))
                     if self.gs.bc.lb.check_if_can_drop_feature(self.gs.get_current_view_room().room_name, self.mouse_hover_location[0], self.mouse_hover_location[1]):
                         self.update_mouse_hover_colour("blue")
                     else:
@@ -140,8 +139,6 @@ class GameView(object):
 
     def set_mouse_hover_image_selected(self, tiles_x, tiles_y):
         self.mouse_hover_image = pygame.Surface((32 * tiles_x, 32 * tiles_y))
-        print(self.mouse_hover_location)
-        print(int(self.mouse_hover_location[0] / GameSettings.TILESIZE), int(self.mouse_hover_location[1] / GameSettings.TILESIZE))
         if self.gs.bc.lb.check_if_can_drop_feature(self.gs.get_current_view_room().room_name, self.mouse_hover_location[0], self.mouse_hover_location[1]):
             self.update_mouse_hover_colour("blue")
         else:
@@ -218,6 +215,24 @@ class GameView(object):
         image = spritesheet.get_image(image_x, image_y)
         return image
 
+    def get_bird_image(self, feature_avatar, image_x, image_y):
+        sheet_holder = self.game_data.get_sheet_holder("bird", feature_avatar.sheet_name)
+        spritesheet = sheet_holder.spritesheet
+        image = spritesheet.get_image(image_x, image_y)
+        return image
+
+    def get_deco_image(self, feature_avatar, image_x, image_y):
+        sheet_holder = self.game_data.get_sheet_holder("deco", feature_avatar.sheet_name)
+        spritesheet = sheet_holder.spritesheet
+        image = spritesheet.get_image(image_x, image_y)
+        return image
+
+    def get_prop_image(self, feature_avatar, image_x, image_y):
+        sheet_holder = self.game_data.get_sheet_holder("prop", feature_avatar.sheet_name)
+        spritesheet = sheet_holder.spritesheet
+        image = spritesheet.get_image(image_x, image_y)
+        return image
+
     def get_character_face_image(self, feature_avatar):
         sheet_holder = self.game_data.get_sheet_holder("character", feature_avatar.sheet_name)
         spritesheet = sheet_holder.spritesheet
@@ -233,6 +248,12 @@ class GameView(object):
         feature_loc_y = camera_y + (feature_avatar.image_y - 1) * self.square_size[1] - feature_avatar.image_offset_y
         if feature_avatar.feature_subtype == Types.CHARACTER:
             self.screen.blit(self.get_character_image(feature_avatar, feature_avatar.current_image_x, feature_avatar.current_image_y), (feature_loc_x, feature_loc_y))
+        elif feature_avatar.feature_subtype == Types.PROP:
+            self.screen.blit(self.get_prop_image(feature_avatar, feature_avatar.current_image_x, feature_avatar.current_image_y), (feature_loc_x, feature_loc_y))
+        elif feature_avatar.feature_subtype == Types.BIRD:
+            self.screen.blit(self.get_bird_image(feature_avatar, feature_avatar.current_image_x, feature_avatar.current_image_y), (feature_loc_x, feature_loc_y))
+        elif feature_avatar.feature_subtype == Types.DECO:
+            self.screen.blit(self.get_deco_image(feature_avatar, feature_avatar.current_image_x, feature_avatar.current_image_y), (feature_loc_x, feature_loc_y))
         else:
             self.screen.blit(feature_avatar.current_image_selected, (feature_loc_x, feature_loc_y))
 
@@ -524,8 +545,12 @@ class GameView(object):
 
     def install_feature_avatar(self, related_ghost):
         if related_ghost.feature_subtype == Types.BIRD:
-            self.add_feature_avatar(related_ghost.unique_name, self.get_avatar_class(related_ghost.feature_subtype)(related_ghost.species, related_ghost.x, related_ghost.y, related_ghost.unique_name, related_ghost.figure_size_x, related_ghost.figure_size_y, related_ghost.spawn_facing))
+            self.add_feature_avatar(related_ghost.unique_name, self.get_avatar_class(related_ghost.feature_subtype)(related_ghost.species, related_ghost.x, related_ghost.y, related_ghost.unique_name, related_ghost.figure_size_x, related_ghost.figure_size_y, related_ghost.spawn_facing, related_ghost.assigned_sheet_holder))
         elif related_ghost.feature_subtype in [Types.CHARACTER, Types.SELLER, Types.FRIEND]:
+            self.add_feature_avatar(related_ghost.unique_name, self.get_avatar_class(related_ghost.feature_type)(related_ghost.species, related_ghost.x, related_ghost.y, related_ghost.unique_name, related_ghost.figure_size_x, related_ghost.figure_size_y, related_ghost.spawn_facing, related_ghost.assigned_sheet_holder))
+        elif related_ghost.feature_subtype in [Types.PROP, Types.FEEDER]:
+            self.add_feature_avatar(related_ghost.unique_name, self.get_avatar_class(related_ghost.feature_type)(related_ghost.species, related_ghost.x, related_ghost.y, related_ghost.unique_name, related_ghost.figure_size_x, related_ghost.figure_size_y, related_ghost.spawn_facing, related_ghost.assigned_sheet_holder))
+        elif related_ghost.feature_subtype in [Types.DECO]:
             self.add_feature_avatar(related_ghost.unique_name, self.get_avatar_class(related_ghost.feature_type)(related_ghost.species, related_ghost.x, related_ghost.y, related_ghost.unique_name, related_ghost.figure_size_x, related_ghost.figure_size_y, related_ghost.spawn_facing, related_ghost.assigned_sheet_holder))
         else:
             self.add_feature_avatar(related_ghost.unique_name, self.get_avatar_class(related_ghost.feature_type)(related_ghost.species, related_ghost.x, related_ghost.y, related_ghost.unique_name, related_ghost.figure_size_x, related_ghost.figure_size_y, related_ghost.spawn_facing))

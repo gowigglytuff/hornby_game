@@ -522,7 +522,6 @@ class GameState(object):
         self.gv.delete_feature_avatar_forever(feature_unique_name)
 
     def add_feature_ghost(self, feature_name, feature_object):
-        # print(feature_name)
         self.feature_ghost_list[feature_name] = feature_object
 
     def delete_feature_ghost_forever(self, feature_unique_name):
@@ -978,7 +977,6 @@ class GameData(object):
         return chosen_list
 
     def add_sheet_holder(self, type, sheet_holder_name, sheet_holder_object):
-        print(sheet_holder_name)
         chosen_list = self.get_sheet_holder_list(type)
         chosen_list[sheet_holder_name] = sheet_holder_object
 

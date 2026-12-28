@@ -173,7 +173,6 @@ class InGameKeyboardManager(KeyboardManager):
                 self.key_released(key)
 
         elif event_type == pygame.MOUSEBUTTONDOWN:
-            print(key)
             self.mouse_clicked(key, event.button)
 
     def mouse_clicked(self, click, button):
@@ -348,7 +347,6 @@ class BuilderKeyboardManager(KeyboardManager):
 
         rooms = ["Staging_Area", "Farmland", "Marsh", "Mountain"]
         current_room = self.gc.gs.get_current_view_room().room_name
-        print(current_room)
         ind = rooms.index(current_room)
         ind += 1
         if ind == 4:
@@ -745,7 +743,6 @@ class ScreenLayout(object):
         tile_x = math.ceil((mouse_x + camera[0])/GameSettings.TILESIZE - base_locator_x)
         tile_y = math.ceil((mouse_y + camera[1])/GameSettings.TILESIZE - base_locator_y)
 
-        # print(mouse_x, mouse_y, base_locator_x, base_locator_y, camera, tile_x, tile_y)
         return((tile_x, tile_y))
 
     def check_menu_for_button(self, menu_avatar, mouse_x, mouse_y):

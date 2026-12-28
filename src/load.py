@@ -175,7 +175,6 @@ def install_all_data(gc, bc, gs):
 
         # gs.add_player_ghost(PlayerGhost(gc.game.gs, 1, 3))
         for room_name in gs.gd.room_data_list.keys():
-            print(room_name)
 
             map_objects_file_name = "assets/rooms/" + room_name + "/" + room_name + "_1_1_Objects.csv"
             if os.path.isfile(map_objects_file_name):
@@ -265,23 +264,37 @@ def install_all_data(gc, bc, gs):
         character_spritesheets = Mundane.get_file_names_from_directory("assets/spritesheets/feature_spritesheets/character_spritesheets/")
         bird_spritesheets = Mundane.get_file_names_from_directory("assets/spritesheets/feature_spritesheets/bird_spritesheets/")
         prop_spritesheets = Mundane.get_file_names_from_directory("assets/spritesheets/feature_spritesheets/prop_spritesheets_2/")
+        deco_spritesheets = Mundane.get_file_names_from_directory("assets/spritesheets/deco_spritesheets/")
         for file_name in character_spritesheets:
-            # image = pygame.image.load("assets/spritesheets/feature_spritesheets/character_spritesheets/" + file_name).convert_alpha()
-            spritesheet = Spritesheet("player_base_spritesheet", "assets/spritesheets/feature_spritesheets/character_spritesheets/" + file_name, 32, 48)
             name = Mundane.split_str_upto_first_underscore(file_name)
+            spritesheet = Spritesheet(name + "_spritesheet", "assets/spritesheets/feature_spritesheets/character_spritesheets/" + file_name, 32, 48)
             sheet_holder = SheetHolder(name, Types.CHARACTER, spritesheet, 4, 4)
             gc.game_data.add_sheet_holder("character", name, sheet_holder)
 
         for file_name in prop_spritesheets:
             initial_split_string = Mundane.split_str_upto_first_underscore(file_name)
             secondary_split_string = Mundane.split_str_by_ampersand(initial_split_string)
-            print(secondary_split_string)
             name = secondary_split_string[0]
             frames_x_size = int(secondary_split_string[1])
             frames_y_size = int(secondary_split_string[2])
-            spritesheet = Spritesheet("player_base_spritesheet", "assets/spritesheets/feature_spritesheets/prop_spritesheets_2/" + file_name, frames_x_size, frames_y_size)
+            spritesheet = Spritesheet(name + "_spritesheet", "assets/spritesheets/feature_spritesheets/prop_spritesheets_2/" + file_name, frames_x_size, frames_y_size)
             sheet_holder = SheetHolder(name, Types.CHARACTER, spritesheet, spritesheet.sheet.get_width()/frames_x_size, spritesheet.sheet.get_height()/frames_y_size)
             gc.game_data.add_sheet_holder("prop", name, sheet_holder)
+
+        for file_name in bird_spritesheets:
+            name = Mundane.split_str_upto_first_underscore(file_name)
+            print(name)
+            spritesheet = Spritesheet(name + "_spritesheet", "assets/spritesheets/feature_spritesheets/bird_spritesheets/" + file_name, 32, 64)
+            sheet_holder = SheetHolder(name, Types.BIRD, spritesheet, 1, 4)
+            gc.game_data.add_sheet_holder("bird", name, sheet_holder)
+
+        for file_name in deco_spritesheets:
+            name = Mundane.split_str_upto_first_underscore(file_name)
+            print(name)
+            spritesheet = Spritesheet(name + "_spritesheet", "assets/spritesheets/deco_spritesheets/" + file_name, 32, 48)
+            sheet_holder = SheetHolder(name, Types.BIRD, spritesheet, 1, 4)
+            gc.game_data.add_sheet_holder("deco", name, sheet_holder)
+
 
     def install_player_avatar(gc, gs):
         related_ghost = gs.get_player_ghost()
