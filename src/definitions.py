@@ -50,7 +50,10 @@ class GameSettings(object):
         GameSettings.UNIQUEID += 1
         return ID
 
-class Types(Enum):
+# class Modes(Enum):
+
+
+class Types(object):
     PROP = "Prop"
     CHARACTER = "Character"
     SELLER = "Seller"
@@ -66,6 +69,19 @@ class Types(Enum):
     FRIEND = "Friend"
     TREE = "Tree"
     INDANIM = "independent_animation"
+    FEEDER = "Feeder"
+    ERROR = "Error"
+
+
+class Modes(object):
+    INGAME = "in_game"
+    BUILDER = "builder"
+
+class Functions(object):
+    BASKET = "Basket"
+    PACKAGE = "Package"
+    PAGE = "Page"
+    LOCK = "Lock"
     FEEDER = "Feeder"
 
 class Names(Enum):

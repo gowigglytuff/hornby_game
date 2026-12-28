@@ -2,7 +2,7 @@ import copy
 import math
 from typing import TYPE_CHECKING
 import pygame
-from definitions import Direction, Types, Mundane
+from definitions import Direction, Types, Mundane, Functions
 from tile_map import TileMap, ElevationMap, TerrainMap, FakeCSVMap, SpecialBackground
 
 if TYPE_CHECKING:
@@ -366,12 +366,12 @@ class PositionManager(object):
         if feature_ghost.feature_type != Types.DECO:
             self.remove_feature_from_grid(feature_ghost, room_object)
 
-        if feature_ghost.feature_subtype == Types.FEEDER:
-            if feature_ghost.filled_with_seed:
+        if feature_ghost.function == Functions.FEEDER:
+            if feature_ghost.primed:
 
-                feature_ghost.filled_with_seed = False
+                feature_ghost.primed = False
                 feature_to_spawn = feature_ghost.function_items[1]
-                bird_dict = {"species": feature_to_spawn, "display_name": feature_to_spawn, "function": "None", "spawn_room": feature_ghost.spawn_room, "spawn_x": feature_ghost.x, "spawn_y": feature_ghost.y + 1, "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "feeder"}
+                bird_dict = {"species": feature_to_spawn, "display_name": feature_to_spawn, "function": "None", "spawn_room": feature_ghost.spawn_room, "spawn_x": feature_ghost.x, "spawn_y": feature_ghost.y + 1, "spawn_facing": "Down", "spawn_active": "yes", "assigned_sheet_holder": "Flamingo"}
                 bird_ghost = self.gc.gs.install_element(bird_dict)
                 bird_ghost.active = False
                 bird_ghost.marked_for_death = True

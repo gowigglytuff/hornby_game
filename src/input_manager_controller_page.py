@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 import pygame
 
 from animations_page_view_page import CameraPanAnimation, Action, PlayerSlideAnimation
-from definitions import Direction, GameSettings
+from definitions import Direction, GameSettings, Modes
 from menu_ghosts_data_page import StartMenuGhost, OutfitMenuGhost, MapMenuGhost, GuideMenuGhost, MenuGhost, SceneDialogueMenuGhost
 from scenes import Scene
 
@@ -727,9 +727,9 @@ class ScreenLayout(object):
 
         game_mode = self.gc.return_game_mode()
 
-        if game_mode == "in_game":
+        if game_mode == Modes.INGAME:
             self.gc.game.gc.process_mouse_click_results(results_dict)
-        elif game_mode == "builder":
+        elif game_mode == Modes.BUILDER:
             self.gc.game.bc.process_mouse_click_results(results_dict)
 
     def determine_mouse_tile(self, mouse_click):

@@ -7,7 +7,7 @@ from functools import partial
 
 import pygame
 
-from definitions import GameSettings, Types, Mundane
+from definitions import GameSettings, Types, Mundane, Modes
 from game_view import Outfit
 from menu_avatars_view_page import ListMenuAvatar, SuppliesMenuAvatar, KeyInventoryMenuAvatar, TreasuresInventoryMenuAvatar, GiftGivingMenuAvatar, AcquireMenuAvatar, SellerMenuAvatar, ChattingMenuAvatar, StatMenuAvatar, GameActionDialogueMenuAvatar, GuideMenuAvatar, GalleryMenuAvatar, NumberSelectionMenuAvatar, SubMenuAvatar, TextInputMenuAvatar, ImageMenuAvatar, BasketMenuAvatar, DeveloperMenuAvatar, CharacterAssemblyMenuAvatar, GameModeStatMenuAvatar, ClickListMenuAvatar, \
     CharacterSpritesheetViewMenu, CheckClickListMenuAvatar, ObjectiveBuilderListMenuAvatar, SelectedFeatureViewMenuAvatar, SpritesheetChooserMenuAvatar
@@ -240,7 +240,7 @@ class GameModeStatMenuGhost(StatMenuGhost):
 
     def prepare_menu_for_display(self):
         stat_dict = self.gc.menu_controller.get_stat_mode_items()
-        if stat_dict['mode'] == "builder":
+        if stat_dict['mode'] == Modes.BUILDER:
             instructions = ["Mode: [LCtrl",
                             "MapMenu: [LShift]",
                             "MoveCam: [Dir]",
@@ -3200,7 +3200,7 @@ class CharacterSpritesheetViewMenuGhost(MenuGhost):
         self.currently_displayed_items = []
         self.sheet_holder_images_dict = {}
         self.currently_selected_spritesheet = 0
-        self.functions_list = ["Rename", "Delete"]
+        self.operations_list = ["Rename", "Delete"]
         self.setup_buttons_list()
 
     def prepare_menu_for_display(self, details):
@@ -3227,7 +3227,7 @@ class CharacterSpritesheetViewMenuGhost(MenuGhost):
             spritesheet_image_pass.append(passer)
 
         functions_text_pass = []
-        for text in self.functions_list:
+        for text in self.operations_list:
             function_text = ComponentPass(text, text)
             functions_text_pass.append(function_text)
 
@@ -3308,7 +3308,7 @@ class SelectedFeatureViewMenuGhost(MenuGhost):
         self.currently_displayed_items = []
         self.selected_feature_unique_name = None
         self.selected_feature_display_image = None
-        self.functions_list = ["Location", "Image", "Transitions", "Dialogues", "Animations"]
+        self.operations_list = ["Location", "Image", "Transitions", "Dialogues", "Animations"]
         self.prepare_menu_for_display(None)
         self.setup_buttons_list()
 
@@ -3316,7 +3316,7 @@ class SelectedFeatureViewMenuGhost(MenuGhost):
         if self.selected_feature_unique_name:
             if details["chosen_operation"] == "Image":
                 feature_avatar = self.gc.gs.gv.get_feature_avatar(self.selected_feature_unique_name)
-                self.gc.menu_controller.set_menu(SpritesheetChooserMenuGhost.BASE, {"master_menu": SelectedFeatureViewMenuGhost.BASE, "current_sprite_sheet": feature_avatar.sheet_name, "current_spritesheet_type": feature_avatar.feature_type})
+                self.gc.menu_controller.set_menu(SpritesheetChooserMenuGhost.BASE, {"master_menu": SelectedFeatureViewMenuGhost.BASE, "current_sprite_sheet": feature_avatar.sheet_name, "current_spritesheet_type": feature_avatar.feature_subtype})
             else:
                 self.do_option(details)
 
@@ -3333,13 +3333,7 @@ class SelectedFeatureViewMenuGhost(MenuGhost):
 
     def set_current_feature(self, feature_unique_name):
         feature_avatar = self.gc.gs.gv.get_feature_avatar(feature_unique_name)
-        feature_ghost = self.gc.gs.get_feature_ghost(feature_unique_name)
-        if feature_ghost.feature_type == Types.CHARACTER:
-            feature_image = self.gc.gs.gv.get_character_image(feature_avatar, 0, 0)
-        elif feature_ghost.feature_type == Types.PROP:
-            feature_image = self.gc.gs.gv.get_prop_image(feature_avatar, 0, 0)
-        else:
-            feature_image = None
+        feature_image = self.gc.gs.gv.get_feature_image(feature_avatar, 0, 0)
         self.selected_feature_unique_name = feature_unique_name
         self.selected_feature_display_image = feature_image
 
@@ -3355,7 +3349,7 @@ class SelectedFeatureViewMenuGhost(MenuGhost):
         self.selected_feature_display_image = empty_box
 
     def setup_buttons_list(self):
-        for item in self.functions_list:
+        for item in self.operations_list:
             self.add_button(item, "choose_option", {"chosen_operation": item})
 
     def generate_menu_information_package(self):
@@ -3367,7 +3361,7 @@ class SelectedFeatureViewMenuGhost(MenuGhost):
         spritesheet_image_pass = [ComponentPass(self.selected_feature_display_image, None)]
 
         functions_passes_list = []
-        for item in self.functions_list:
+        for item in self.operations_list:
             function_item = ComponentPass(item, item + "_button")
             functions_passes_list.append(function_item)
 
@@ -3396,15 +3390,19 @@ class SpritesheetChooserMenuGhost(MenuGhost):
         self.currently_displayed_items = []
         self.sheet_holder_images_dict = {}
         self.currently_selected_spritesheet = 0
-        self.functions_list = ["Select", "Cancel"]
+        self.operations_list = ["Select", "Cancel"]
         self.setup_buttons_list()
 
     def prepare_menu_for_display(self, details):
         if details["current_spritesheet_type"] == Types.CHARACTER:
-            self.sheet_holder_images_dict = self.gc.gs.gd.get_all_sheet_holders_of_type("character")
+            self.sheet_holder_images_dict = self.gc.gs.gd.get_all_sheet_holders_of_type(Types.CHARACTER)
         elif details["current_spritesheet_type"] == Types.PROP:
-            self.sheet_holder_images_dict = self.gc.gs.gd.get_all_sheet_holders_of_type("prop")
-        self.currently_selected_spritesheet = list(self.sheet_holder_images_dict.keys()).index(details["current_sprite_sheet"])
+            self.sheet_holder_images_dict = self.gc.gs.gd.get_all_sheet_holders_of_type(Types.PROP)
+        sheet_holder_keys = list(self.sheet_holder_images_dict.keys())
+        if details["current_sprite_sheet"] in sheet_holder_keys:
+            self.currently_selected_spritesheet = sheet_holder_keys.index(details["current_sprite_sheet"])
+        else:
+            self.currently_selected_spritesheet = 0
 
     def generate_menu_information_package(self):
         cursor_at = self.cursor_at
@@ -3427,7 +3425,7 @@ class SpritesheetChooserMenuGhost(MenuGhost):
             spritesheet_image_pass.append(passer)
 
         functions_text_pass = []
-        for text in self.functions_list:
+        for text in self.operations_list:
             function_text = ComponentPass(text, text)
             functions_text_pass.append(function_text)
 

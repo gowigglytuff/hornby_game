@@ -261,42 +261,51 @@ def install_all_data(gc, bc, gs):
         # gc.position_manager.add_door("Ladder", "Staging_Area", "Experiment", 1, 5, 2, 2)
 
     def install_spritesheets(gc, gs):
-        character_spritesheets = Mundane.get_file_names_from_directory("assets/spritesheets/feature_spritesheets/character_spritesheets/")
-        bird_spritesheets = Mundane.get_file_names_from_directory("assets/spritesheets/feature_spritesheets/bird_spritesheets/")
-        prop_spritesheets = Mundane.get_file_names_from_directory("assets/spritesheets/feature_spritesheets/prop_spritesheets_2/")
-        deco_spritesheets = Mundane.get_file_names_from_directory("assets/spritesheets/deco_spritesheets/")
-        for file_name in character_spritesheets:
-            name = Mundane.split_str_upto_first_underscore(file_name)
-            spritesheet = Spritesheet(name + "_spritesheet", "assets/spritesheets/feature_spritesheets/character_spritesheets/" + file_name, 32, 48)
-            sheet_holder = SheetHolder(name, Types.CHARACTER, spritesheet, 4, 4)
-            gc.game_data.add_sheet_holder("character", name, sheet_holder)
+        """gets all of the files out of the feature_spritesheets folder and uses them to make a SheetHolder containing a spritesheet for each item, these get stored in GameData"""
 
-        for file_name in prop_spritesheets:
-            initial_split_string = Mundane.split_str_upto_first_underscore(file_name)
-            secondary_split_string = Mundane.split_str_by_ampersand(initial_split_string)
-            name = secondary_split_string[0]
-            frames_x_size = int(secondary_split_string[1])
-            frames_y_size = int(secondary_split_string[2])
-            spritesheet = Spritesheet(name + "_spritesheet", "assets/spritesheets/feature_spritesheets/prop_spritesheets_2/" + file_name, frames_x_size, frames_y_size)
-            sheet_holder = SheetHolder(name, Types.CHARACTER, spritesheet, spritesheet.sheet.get_width()/frames_x_size, spritesheet.sheet.get_height()/frames_y_size)
-            gc.game_data.add_sheet_holder("prop", name, sheet_holder)
+        directory_list = [("character_spritesheets", Types.CHARACTER, (32, 48), (4, 4)),
+                          ("prop_spritesheets", Types.PROP, (32, 48), (4, 4)),
+                          ("bird_spritesheets", Types.BIRD, (32, 64), (1, 4)),
+                          ("deco_spritesheets", Types.DECO, (32, 48), (1, 1))]
+        for path_name in directory_list:
+            full_path = "assets/spritesheets/feature_spritesheets/" + path_name[0] + "/"
+            spritesheets_list = Mundane.get_file_names_from_directory(full_path)
+            for file_name in spritesheets_list:
+                initial_split_string = Mundane.split_str_upto_first_underscore(file_name)
+                if "&" in file_name:
+                    secondary_split_string = Mundane.split_str_by_ampersand(initial_split_string)
+                    name = secondary_split_string[0]
+                    frames_x_size = int(secondary_split_string[1])
+                    frames_y_size = int(secondary_split_string[2])
+                else:
+                    name = Mundane.split_str_upto_first_underscore(file_name)
+                    frames_x_size = path_name[2][0]
+                    frames_y_size = path_name[2][1]
+                spritesheet = Spritesheet(name + "_spritesheet", full_path + file_name, frames_x_size, frames_y_size)
+                sheet_holder = SheetHolder(name, path_name[1], spritesheet, spritesheet.sheet.get_width()/frames_x_size, spritesheet.sheet.get_height()/frames_y_size)
+                gc.game_data.add_sheet_holder(path_name[1], name, sheet_holder)
 
-        for file_name in bird_spritesheets:
-            name = Mundane.split_str_upto_first_underscore(file_name)
-            print(name)
-            spritesheet = Spritesheet(name + "_spritesheet", "assets/spritesheets/feature_spritesheets/bird_spritesheets/" + file_name, 32, 64)
-            sheet_holder = SheetHolder(name, Types.BIRD, spritesheet, 1, 4)
-            gc.game_data.add_sheet_holder("bird", name, sheet_holder)
 
-        for file_name in deco_spritesheets:
-            name = Mundane.split_str_upto_first_underscore(file_name)
-            print(name)
-            spritesheet = Spritesheet(name + "_spritesheet", "assets/spritesheets/deco_spritesheets/" + file_name, 32, 48)
-            sheet_holder = SheetHolder(name, Types.BIRD, spritesheet, 1, 4)
-            gc.game_data.add_sheet_holder("deco", name, sheet_holder)
+    def instal_error_sheets(gc, gs):
+        full_path = "assets/spritesheets/special_spritesheets/ImageError_spritesheet.png"
+        name = "character_error"
+        frames_x_size = 32
+        frames_y_size = 48
+
+        XImage = pygame.image.load(full_path).convert_alpha()
+
+        full_error_image = pygame.Surface((frames_x_size, frames_y_size))
+
+        for x in range(2):
+            for y in range(3):
+                full_error_image.blit(XImage, (x*16, y*16))
+        spritesheet = Spritesheet(name + "_spritesheet", full_error_image, frames_x_size, frames_y_size)
+        sheet_holder = SheetHolder(name, Types.ERROR, spritesheet, spritesheet.sheet.get_width()/frames_x_size, spritesheet.sheet.get_height()/frames_y_size)
+        gc.game_data.add_sheet_holder(Types.ERROR, name, sheet_holder)
 
 
     def install_player_avatar(gc, gs):
+        """Installs the avatar that starts as the player avatar separately, as it has to be given a special designation"""
         related_ghost = gs.get_player_ghost()
         player_avatar = gc.get_avatar_class(related_ghost.feature_type)(related_ghost.species, related_ghost.x, related_ghost.y, related_ghost.unique_name, related_ghost.figure_size_x, related_ghost.figure_size_y, related_ghost.spawn_facing, related_ghost.assigned_sheet_holder)
         player_avatar.special_designation = "Player"
@@ -304,6 +313,7 @@ def install_all_data(gc, bc, gs):
         pass
 
     def install_avatar_all(gc, gs):
+        """Collects up the information on all the Feature Ghosts which have been installed in GameState and uses them to create matching avatars that are stored in GameView"""
         feature_name_list = gs.get_all_feature_unique_names()
         for feature_item in feature_name_list:
             related_ghost = gc.gs.feature_ghost_list[feature_item]
@@ -311,6 +321,7 @@ def install_all_data(gc, bc, gs):
                 gc.gs.gv.install_feature_avatar(related_ghost)
 
     def set_camera_position(gc, gs):
+        """Sets the in_game camera position to centre around the character that is currently designated as the player"""
         player_ghost = gs.get_player_ghost()
         gs.gv.set_camera(player_ghost.x, player_ghost.y)
 
@@ -406,6 +417,7 @@ def install_all_data(gc, bc, gs):
     install_spritesheets(gc, gs)
     install_rooms(gs)
     install_features(gc, gs)
+    instal_error_sheets(gc, gs)
     install_player_avatar(gc, gs)
     install_avatar_all(gc, gs)
     set_camera_position(gc, gs)

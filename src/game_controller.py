@@ -9,7 +9,7 @@ from random import choice
 
 from animations_page_view_page import CameraPanAnimation, Switch, CustomAction, Action
 from input_manager_controller_page import *
-from definitions import Direction, Types, GameSettings, Mundane
+from definitions import Direction, Types, GameSettings, Mundane, Modes, Functions
 from menu_controller import MenuController, InGameMenuController, BuilderMenuController
 from menu_ghosts_data_page import ConversationOptionsMenuGhost, StatMenuGhost, AcquireMenuGhost, SubMenuGhost, NumberSelectionMenuGhost, KeyInventoryMenuGhost, SuppliesInventoryMenuGhost, GameActionDialogueMenuGhost, ChatMenuGhost, MapMenuGhost, GalleryMenuGhost, PictureMenuGhost, GiftGivingMenuGhost, GuideMenuGhost, TreasureInventoryMenuGhost, WordsMenuGhost, TextInputMenuGhost, SellerMenuGhost, SellerOptionsMenuGhost, BasketMenuGhost, DepositMenuGhost, SellItemMenuGhost, DeveloperMenuGhost, \
     RoomSelectMenuGhost, CharacterAssemblyMenuGhost, GameModeStatMenuGhost, SelectedFeatureViewMenuGhost
@@ -40,7 +40,7 @@ class Game(object):
         self.menu_controller = MenuController(self)  # type:MenuController
         self.game_events = GameEvents(self, self.game_controller, self.builder_controller)
         self.events_manager = self.game_events
-        self.mode = "in_game"
+        self.mode = Modes.INGAME
         self.active_keyboard_manager = None
         self.now = 0
         self.delay = False
@@ -84,15 +84,15 @@ class GameEvents(object):
 
     # all modes events
     def key_down_cue_check_event(self):
-        if self.get_current_mode() == "in_game":
+        if self.get_current_mode() == Modes.INGAME:
             self.gc.act_on_key_down_cue()
-        elif self.get_current_mode() == "builder":
+        elif self.get_current_mode() == Modes.BUILDER:
             self.bc.act_on_key_down_cue()
 
     def menu_layout_event(self):
-        if self.get_current_mode() == "in_game":
+        if self.get_current_mode() == Modes.INGAME:
             self.gc.game.central_controller.screen_layout.add_current_menus_to_layout()
-        elif self.get_current_mode() == "builder":
+        elif self.get_current_mode() == Modes.BUILDER:
             self.bc.game.central_controller.screen_layout.add_current_menus_to_layout()
 
     # game events
@@ -270,12 +270,12 @@ class Controller(object):
         self.game.bc.enter_builder_mode()
 
     def enter_game_mode(self):
-        new_mode = "in_game"
+        new_mode = Modes.INGAME
         self.game.set_active_keyboard_manager(InGameKeyboardManager.ID)
-        self.gs.gv.switch_active_camera("in_game")
+        self.gs.gv.switch_active_camera(Modes.INGAME)
         current_camera_coords = copy.copy(self.gs.gv.get_camera_loc())
         self.gs.gv.set_camera_to_coords(current_camera_coords[0], current_camera_coords[1])
-        self.game.switch_game_mode("in_game")
+        self.game.switch_game_mode(Modes.INGAME)
         self.gs.ms.switch_stat_menus_mode(new_mode)
         self.gs.gv.refresh_drawables()
 
@@ -291,9 +291,9 @@ class Controller(object):
 
     def update_view(self):
         current_room = self.gs.get_current_game_room().room_name
-        if self.return_game_mode() == "in_game":
+        if self.return_game_mode() == Modes.INGAME:
             current_room = self.gs.get_current_game_room().room_name
-        elif self.return_game_mode() == "builder":
+        elif self.return_game_mode() == Modes.BUILDER:
             current_room = self.gs.get_current_view_room().room_name
         if self.game_view.drawables_refreshed:
             ghost_data = self.gs.get_active_features_in_room_ghost_data(current_room)
@@ -918,7 +918,6 @@ class GameController(Controller):
                 self.game_view.animation_manager.add_to_anim_in_progress(prop_talking_to_ghost.unique_name)
             else:
                 prop_talking_to_avatar.current_image_x = 0
-                prop_talking_to_avatar.set_currently_selected_image()
 
 
     def snap_photo(self):
@@ -971,10 +970,10 @@ class GameController(Controller):
         self.position_manager.despawn_feature(package_unique_name, room_object)
         item_type_result = None
         for item in package_items:
-            if type == "Package":
+            if type == Functions.PACKAGE:
                 item_type_result = self.inventory_manager.get_any_type_item(item, 1)
                 self.menu_controller.post_notice("Added " + item + " to your bag.")
-            if type == "Page":
+            if type == Functions.PAGE:
                 self.menu_controller.post_notice("Added " + item + " to your Guide.")
                 self.inventory_manager.acquire_page(item)
 
@@ -1580,7 +1579,7 @@ class BuilderController(Controller):
         self.lb = LevelBuilder(self)
 
     def enter_builder_mode(self):
-        new_mode = "builder"
+        new_mode = Modes.BUILDER
         self.game.set_active_keyboard_manager(BuilderKeyboardManager.ID)
         self.gs.gv.switch_active_camera("view")
         current_camera_coords = copy.copy(self.gs.gv.get_camera_loc())

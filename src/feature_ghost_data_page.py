@@ -5,7 +5,7 @@ from abc import ABC
 from typing import TYPE_CHECKING
 
 from animations_page_view_page import Action, Switch, CustomAction
-from definitions import Direction, Types
+from definitions import Direction, Types, Functions
 from menu_ghosts_data_page import AcquireMenuGhost
 
 if TYPE_CHECKING:
@@ -127,7 +127,6 @@ class FeatureGhost(ABC):
         if self.currently_chatting:
             busy = True
         return busy
-
 
     def run_initialization(self):
         self.x = copy.copy(self.spawn_x)
@@ -459,30 +458,30 @@ class PropGhost(FeatureGhost):
         super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
         self.feature_type = Types.PROP
         self.feature_subtype = Types.PROP
+        self.primed = False
 
     def get_interacted_with(self):
-        if self.function == "Basket":
+        if self.function == Functions.BASKET:
             basket_items = copy.copy(self.function_items)
             self.gs_input.gc.look_in_basket(self.unique_name, basket_items)
-        elif self.function == "Package":
-            self.gs_input.gc.pick_up_package("Package", self.unique_name, self.spawn_room, self.function_items)
-        elif self.function == "Page":
-            self.gs_input.gc.pick_up_package("Page", self.unique_name, self.spawn_room, self.function_items)
-        elif self.function == "Lock":
+        elif self.function == Functions.PACKAGE:
+            self.gs_input.gc.pick_up_package(Functions.PACKAGE, self.unique_name, self.spawn_room, self.function_items)
+        elif self.function == Functions.PAGE:
+            self.gs_input.gc.pick_up_package(Functions.PAGE, self.unique_name, self.spawn_room, self.function_items)
+        elif self.function == Functions.LOCK:
             required_key = self.function_items[0] + " Key"
             current_inventory = self.gs_input.current_treasure_inventory_dictionary
             if required_key in current_inventory:
                 self.gs_input.gc.unlock_lock(self.unique_name, self.spawn_room)
             else:
                 self.gs_input.gc.menu_controller.post_notice("You don't have the right key")
-
-        elif self.function == "Feeder":
+        elif self.function == Functions.FEEDER:
             required_seed = self.function_items[0] + " Seed"
             current_inventory = self.gs_input.current_treasure_inventory_dictionary
             if required_seed in current_inventory:
                 feature_avatar = self.gs_input.gv.get_feature_avatar(self.unique_name)
                 feature_avatar.update_avatar_image(1, 0)
-                self.filled_with_seed = True
+                self.primed = True
 
             else:
                 self.gs_input.gc.menu_controller.post_notice("You've no seed for this feeder...")
@@ -495,14 +494,6 @@ class HuskGhost(PropGhost):
         super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
         self.feature_type = Types.PROP
         self.feature_subtype = Types.PROP
-
-
-class FeederGhost(PropGhost):
-    def __init__(self, gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder):
-        super().__init__(gc_input, unique_name, display_name, function, spawn_room, spawn_x, spawn_y, spawn_facing, spawn_active, assigned_sheet_holder)
-        self.feature_type = Types.PROP
-        self.feature_subtype = Types.FEEDER
-        self.filled_with_seed = False
 
 
 class DecoGhost(FeatureGhost):

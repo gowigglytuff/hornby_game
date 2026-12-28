@@ -4,7 +4,6 @@ from random import choice
 
 import feature_ghost_data_page
 from feature_ghost_data_page import PlayerGhost
-from feature_image_handling import FeatureSpritesheet
 from menu_ghosts_data_page import StatMenuGhost, SubMenuGhost, SuppliesInventoryMenuGhost, KeyInventoryMenuGhost, ConversationOptionsMenuGhost, GameActionDialogueMenuGhost, ChatMenuGhost, AcquireMenuGhost, GalleryMenuGhost, GiftGivingMenuGhost, TreasureInventoryMenuGhost, GameModeStatMenuGhost, DeveloperMenuGhost, WordsMenuGhost, DepositMenuGhost, CharacterAssemblyMenuGhost, PictureMenuGhost, BasketMenuGhost, SellerOptionsMenuGhost, SellItemMenuGhost, SellerMenuGhost, NumberSelectionMenuGhost, \
     TextInputMenuGhost, BuilderFunctionsMenuGhost, RoomSelectMenuGhost, CharacterSpritesheetViewMenuGhost, ObjectivesCompleterList, SelectedFeatureViewMenuGhost, SpritesheetChooserMenuGhost
 from input_manager_controller_page import *
@@ -740,9 +739,9 @@ class MenuState(object):
         self.start_menu_stack = [SuppliesInventoryMenuGhost.BASE, KeyInventoryMenuGhost.BASE, TreasureInventoryMenuGhost.BASE]
 
     def switch_stat_menus_mode(self, new_mode):
-        if new_mode == "builder":
+        if new_mode == Modes.BUILDER:
             self.static_menus = self.static_menus_builder
-        elif new_mode == "in_game":
+        elif new_mode == Modes.INGAME:
             self.static_menus = self.static_menus_in_game
 
     def get_current_menu_layouts(self):
@@ -817,9 +816,9 @@ class MenuState(object):
             if menu_to_deactivate == SceneDialogueMenuGhost.BASE:
                 self.gs.gc.game.set_active_keyboard_manager(InSceneKeyboardManager.ID)
             else:
-                if self.gs.gc.game.mode == "in_game":
+                if self.gs.gc.game.mode == Modes.INGAME:
                     self.gs.gc.game.set_active_keyboard_manager(InGameKeyboardManager.ID)
-                elif self.gs.gc.game.mode == "builder":
+                elif self.gs.gc.game.mode == Modes.BUILDER:
                     self.gs.gc.game.set_active_keyboard_manager(BuilderKeyboardManager.ID)
     # endregion
 
@@ -956,6 +955,8 @@ class GameData(object):
         self.character_sheet_holder_list = {}
         self.bird_sheet_holder_list = {}
         self.deco_sheet_holder_list = {}
+        self.error_sheet_holder_list = {}
+
 
         self.item_data_list = {}
         self.key_item_data_list = {}
@@ -964,14 +965,16 @@ class GameData(object):
         # self.character_spritesheets_dict = {}
 
     def get_sheet_holder_list(self, type):
-        if type == "prop":
+        if type == Types.PROP:
             chosen_list = self.prop_sheet_holder_list
-        elif type == "character":
+        elif type == Types.CHARACTER:
             chosen_list = self.character_sheet_holder_list
-        elif type == "bird":
+        elif type == Types.BIRD:
             chosen_list = self.bird_sheet_holder_list
-        elif type == "deco":
+        elif type == Types.DECO:
             chosen_list = self.deco_sheet_holder_list
+        elif type == Types.ERROR:
+            chosen_list = self.error_sheet_holder_list
         else:
             chosen_list = self.character_sheet_holder_list
         return chosen_list
@@ -982,7 +985,8 @@ class GameData(object):
 
     def get_sheet_holder(self, type, sheet_holder_name):
         chosen_list = self.get_sheet_holder_list(type)
-        chosen_sheet = chosen_list[sheet_holder_name]
+        chosen_sheet = chosen_list.get(sheet_holder_name)
+
         return chosen_sheet
 
     def get_all_sheet_holders_of_type(self, type):

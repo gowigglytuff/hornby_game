@@ -2,8 +2,11 @@ import pygame
 
 
 class Spritesheet(object):
-    def __init__(self, spritesheet_name, filename, width, height, max_img_num=None):
-        self.sheet = pygame.image.load(filename).convert_alpha()
+    def __init__(self, spritesheet_name, filename_or_surface, width, height, max_img_num=None):
+        if isinstance(filename_or_surface, str):
+            self.sheet = pygame.image.load(filename_or_surface).convert_alpha()
+        elif isinstance(filename_or_surface, pygame.Surface):
+            self.sheet = filename_or_surface
         self.width = width
         self.height = height
         self.spritesheet_name = spritesheet_name
