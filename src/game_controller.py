@@ -435,7 +435,6 @@ class Controller(object):
         self.gs.set_current_game_room(room_going_to)
         self.load_up_room(room_going_to)
 
-
     def close_down_room(self, room_to_close_name):
         self.reset_room(room_to_close_name)
 

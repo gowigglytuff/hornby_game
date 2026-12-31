@@ -9,7 +9,7 @@ from feature_ghost_data_page import PlayerGhost, JayGhost, FeatureTransition
 from item_page import *
 from input_manager_controller_page import InGameKeyboardManager, InMenuKeyboardManager, InSceneKeyboardManager, GhostEyeKeyboardManager, BuilderKeyboardManager, InTextBoxKeyboardManager
 from menu_avatars_view_page import ListMenuAvatar, CoupledListMenuAvatar, SuppliesMenuAvatar
-from position_manager_state_page import Door, Consolidated, SpecialRoom
+from position_manager_state_page import Door, SpecialRoom
 from spritesheet import SheetHolder
 
 
@@ -97,7 +97,7 @@ def install_all_data(gc, bc, gs):
         load2 = True
         load3 = True
         load4 = True
-        # gs.gd.add_room_data("Test_Room", (Consolidated("Test_Room", 20, 20, 1, 1)))
+
         gs.gd.add_room_data("Staging_Area", (SpecialRoom("Staging_Area", 7, 9, 1, 1)))
 
         if load1:
@@ -105,8 +105,8 @@ def install_all_data(gc, bc, gs):
 
             if load2:
                 gs.gd.add_room_data("Trophy_Room", (SpecialRoom("Trophy_Room", 9, 30, 1, 1)))
-                gs.gd.add_room_data("Arboretum_Room", (Consolidated("Arboretum_Room", 9, 30, 1, 1)))
-                gs.gd.add_room_data("Habitat_Room", (Consolidated("Habitat_Room", 20, 20, 1, 1)))
+                gs.gd.add_room_data("Arboretum_Room", (SpecialRoom("Arboretum_Room", 9, 30, 1, 1)))
+                gs.gd.add_room_data("Habitat_Room", (SpecialRoom("Habitat_Room", 20, 20, 1, 1)))
                 gs.gd.add_room_data("Garage", (SpecialRoom("Garage", 50, 50, 1, 1)))
                 gs.gd.add_room_data("Stadium", (SpecialRoom("Stadium", 50, 50, 1, 1)))
 
@@ -115,7 +115,6 @@ def install_all_data(gc, bc, gs):
                 gs.gd.add_room_data("Island", (SpecialRoom("Island", 25, 20, 1, 1)))
                 gs.gd.add_room_data("Forest", (SpecialRoom("Forest", 35, 30, 1, 1)))
                 gs.gd.add_room_data("Mountain", (SpecialRoom("Mountain", 35, 50, 1, 1)))
-                gs.gd.add_room_data("Pasture", (SpecialRoom("Pasture", 30, 45, 1, 1)))
                 gs.gd.add_room_data("Farmland", (SpecialRoom("Farmland", 50, 50, 1, 1)))
                 gs.gd.add_room_data("Beach", (SpecialRoom("Beach", 50, 50, 1, 1)))
                 gs.gd.add_room_data("Cityblock", (SpecialRoom("Cityblock", 50, 40, 1, 1)))
@@ -126,20 +125,42 @@ def install_all_data(gc, bc, gs):
                 gs.gd.add_room_data("Loft", (SpecialRoom("Loft", 5, 6, 1, 1)))
                 gs.gd.add_room_data("Hold", (SpecialRoom("Hold", 7, 11, 1, 1)))
                 gs.gd.add_room_data("Kitchen", (SpecialRoom("Kitchen", 8, 6, 1, 1)))
-
                 gs.gd.add_room_data("Well_Room", (SpecialRoom("Well_Room", 13, 30, 1, 1)))
                 gs.gd.add_room_data("Skywalk", (SpecialRoom("Skywalk", 13, 30, 1, 1)))
                 gs.gd.add_room_data("Nightwalk", (SpecialRoom("Nightwalk", 13, 30, 1, 1)))
-                gs.gd.add_room_data("Marsh2", (SpecialRoom("Marsh2", 50, 100, 1, 1)))
 
-                # gs.gd.add_room_data("Cave", (Consolidated("Cave", 20, 20, 1, 1)))
-                # gs.gd.add_room_data("My_House", (Consolidated("My_House", 6, 4, 1, 1)))
-                # gs.gd.add_room_data("Bird_Room", (Consolidated("Bird_Room", 20, 20, 1, 1)))
-
-                # gs.gd.add_room_data("Aviary_Room", (Consolidated("Aviary_Room", 9, 30, 1, 1)))
-                # gs.gd.add_room_data("Mountain_Room", (Consolidated("Mountain_Room", 35, 30, 1, 1)))
-                # gs.gd.add_room_data("Entry_Room", (Consolidated("Entry_Room", 7, 9, 1, 1)))
-            # gs.gd.add_room_data("Experiment", (SpecialRoom("Experiment", 13, 13, 1, 1)))
+    def install_doors(gc, gs):
+        load = True
+        if load:
+            gc.position_manager.add_door("Ladder", "Staging_Area", "Marsh", 1, 6, 16, 40)
+            gc.position_manager.add_door("Ladder", "Staging_Area", "Marsh", 1, 7, 40, 17)
+            gc.position_manager.add_door("Ladder", "Staging_Area", "Field", 1, 9, 10, 29)
+            gc.position_manager.add_door("Ladder", "Staging_Area", "Forest", 2, 9, 8, 13)
+            gc.position_manager.add_door("Ladder", "Staging_Area", "Laboratory", 3, 9, 10, 19)
+            gc.position_manager.add_door("Ladder", "Staging_Area", "Beach", 4, 9, 35, 35)
+            gc.position_manager.add_door("Ladder", "Staging_Area", "Farmland", 5, 9, 22, 22)
+            gc.position_manager.add_door("Ladder", "Staging_Area", "Mountain", 6, 9, 21, 42)
+            gc.position_manager.add_door("Ladder", "Staging_Area", "Mountain", 7, 9, 12, 23)
+            gc.position_manager.add_door("Ladder", "Staging_Area", "Island", 7, 6, 17, 11)
+            gc.position_manager.add_door("Ladder", "Staging_Area", "Cityblock", 1, 5, 1, 25)
+            gc.position_manager.add_door("Passage", "Staging_Area", "Trophy_Room", 5, 2, 5, 30)
+            gc.position_manager.add_door("Passage", "Staging_Area", "Arboretum_Room", 3, 2, 5, 30)
+            gc.position_manager.add_door("Passage", "Staging_Area", "Habitat_Room", 1, 2, 10, 20)
+            gc.position_manager.add_door("Passage", "Staging_Area", "Garage", 7, 2, 25, 51)
+            gc.position_manager.add_door("Passage", "Staging_Area", "Stadium", 6, 2, 25, 51)
+            gc.position_manager.add_door("Ladder", "Loft", "Laboratory", 1, 6, 12, 19)
+            gc.position_manager.add_door("Ladder", "Laboratory", "Basement", 1, 20, 18, 18)
+            gc.position_manager.add_door("Ladder", "Basement", "Hold", 3, 5, 4, 10)
+            gc.position_manager.add_door("Walk_Down", "Marsh", "Forest", 6, 49, 25, 1)
+            gc.position_manager.add_door("Walk_Down", "Marsh", "Forest", 5, 49, 26, 1)
+            gc.position_manager.add_door("Walk_Down", "Field", "Marsh", 15, 31, 40, 0)
+            gc.position_manager.add_door("Walk_Down", "Field", "Marsh", 16, 31, 41, 0)
+            gc.position_manager.add_door("Walk_Left", "Laboratory", "Kitchen", 0, 10, 9, 6)
+            gc.position_manager.add_door("Passage", "Marsh", "Well_Room", 37, 42, 7, 29)
+            gc.position_manager.add_door("Walk_Down", "Skywalk", "Mountain", 7, 31, 19, 0)
+            gc.position_manager.add_door("Walk_Down", "Nightwalk", "Mountain", 7, 31, 18, 0)
+            gc.position_manager.add_door("Double_back", "Beach", "Beach", 34, 19, 1, 16)
+            gc.position_manager.add_door("Double_back", "Forest", "Mountain", 2, 2, 28, 46)
 
     def install_classes(bc):
         bird_class_objects_file_name = "assets/import_data/bird_class_import.csv"
@@ -196,70 +217,6 @@ def install_all_data(gc, bc, gs):
             if os.path.isfile(character_file_name):
                 gc.import_characters_from_csv(character_file_name, "Character", room_name)
 
-
-    def install_doors(gc, gs):
-        load = True
-        if load:
-            gc.position_manager.add_door("Ladder", "Staging_Area", "Marsh", 1, 6, 16, 40)
-            gc.position_manager.add_door("Ladder", "Staging_Area", "Marsh", 1, 7, 40, 17)
-            gc.position_manager.add_door("Ladder", "Staging_Area", "Field", 1, 9, 10, 29)
-            gc.position_manager.add_door("Ladder", "Staging_Area", "Forest", 2, 9, 8, 13)
-            gc.position_manager.add_door("Ladder", "Staging_Area", "Laboratory", 3, 9, 10, 19)
-            gc.position_manager.add_door("Ladder", "Staging_Area", "Beach", 4, 9, 35, 35)
-            gc.position_manager.add_door("Ladder", "Staging_Area", "Farmland", 5, 9, 22, 22)
-            gc.position_manager.add_door("Ladder", "Staging_Area", "Mountain", 6, 9, 21, 42)
-            gc.position_manager.add_door("Ladder", "Staging_Area", "Mountain", 7, 9, 12, 23)
-            gc.position_manager.add_door("Ladder", "Staging_Area", "Island", 7, 6, 17, 11)
-            gc.position_manager.add_door("Ladder", "Staging_Area", "Cityblock", 1, 5, 1, 25)
-
-            gc.position_manager.add_door("Passage", "Staging_Area", "Trophy_Room", 5, 2, 5, 30)
-            gc.position_manager.add_door("Passage", "Staging_Area", "Arboretum_Room", 3, 2, 5, 30)
-            gc.position_manager.add_door("Passage", "Staging_Area", "Habitat_Room", 1, 2, 10, 20)
-            gc.position_manager.add_door("Passage", "Staging_Area", "Garage", 7, 2, 25, 51)
-            gc.position_manager.add_door("Passage", "Staging_Area", "Stadium", 6, 2, 25, 51)
-
-            gc.position_manager.add_door("Ladder", "Loft", "Laboratory", 1, 6, 12, 19)
-            gc.position_manager.add_door("Ladder", "Laboratory", "Basement", 1, 20, 18, 18)
-            gc.position_manager.add_door("Ladder", "Basement", "Hold", 3, 5, 4, 10)
-            gc.position_manager.add_door("Walk_Down", "Marsh", "Forest", 6, 49, 25, 1)
-            gc.position_manager.add_door("Walk_Down", "Marsh", "Forest", 5, 49, 26, 1)
-            gc.position_manager.add_door("Walk_Down", "Field", "Marsh", 15, 31, 40, 0)
-            gc.position_manager.add_door("Walk_Down", "Field", "Marsh", 16, 31, 41, 0)
-            gc.position_manager.add_door("Walk_Right", "Marsh", "Marsh2", 51, 10, 0, 10)
-            gc.position_manager.add_door("Walk_Left", "Laboratory", "Kitchen", 0, 10, 9, 6)
-            gc.position_manager.add_door("Walk_Right", "Marsh", "Marsh2", 51, 9, 0, 9)
-            gc.position_manager.add_door("Passage", "Marsh", "Well_Room", 37, 42, 7, 29)
-            gc.position_manager.add_door("Walk_Down", "Skywalk", "Mountain", 7, 31, 19, 0)
-            gc.position_manager.add_door("Walk_Down", "Nightwalk", "Mountain", 7, 31, 18, 0)
-            gc.position_manager.add_door("Double_back", "Beach", "Beach", 34, 19, 1, 16)
-            gc.position_manager.add_door("Double_back", "Forest", "Mountain", 2, 2, 28, 46)
-
-
-
-        # gc.position_manager.add_door("Ladder", "Staging_Area", "Test_Room", 2, 6, 13, 16)
-        # gc.position_manager.add_door("Ladder", "Staging_Area", "Cave", 4, 6, 8, 10)
-
-        # gc.position_manager.add_door("Passage", "Test_Room", "Cave", 8, 12, 8, 12)
-        # gc.position_manager.add_door("Passage", "Test_Room", "Cave", 15, 10, 15, 10)
-        # gc.position_manager.add_door("Ladder", "Cave", "Cave", 15, 8, 5, 7)
-        # gc.position_manager.add_door("Feature_Passage", "Test_Room", "My_House", 5, 17, 2, 5)
-        # gc.position_manager.add_door("Ladder", "Test_Room", "Bird_Room", 8, 10, 4, 4)
-        # gc.position_manager.add_door("Ladder", "Staging_Area", "Bird_Room", 6, 6, 15, 15)
-        # gc.position_manager.add_door("Double_back", "Bird_Room", "Cave", 4, 8, 8, 5)
-        # gc.position_manager.add_door("Double_back", "Bird_Room", "Marsh", 16, 1, 2, 19)
-
-        # gc.position_manager.add_door("Passage", "Staging_Area", "Aviary_Room", 4, 2, 5, 30)
-
-        #
-        # gc.position_manager.add_door("Passage", "Staging_Area", "Well_Room", 1, 2, 7, 29)
-        # gc.position_manager.add_door("Ladder", "Staging_Area", "Entry_Room", 1, 6, 1, 6)
-        #
-        # gc.position_manager.add_door("Double_back", "Entry_Room", "Marsh", 5, 2, 22, 17)
-
-
-        #
-        # gc.position_manager.add_door("Ladder", "Staging_Area", "Experiment", 1, 5, 2, 2)
-
     def install_spritesheets(gc, gs):
         """gets all of the files out of the feature_spritesheets folder and uses them to make a SheetHolder containing a spritesheet for each item, these get stored in GameData"""
 
@@ -287,6 +244,7 @@ def install_all_data(gc, bc, gs):
 
 
     def instal_error_sheets(gc, gs):
+        """Installs a spritesheet to be used when the game cannot find a spritesheet for a feature. Currently, the only size available is 32 X 48, but that will be updated"""
         full_path = "assets/spritesheets/special_spritesheets/ImageError_spritesheet.png"
         name = "character_error"
         frames_x_size = 32

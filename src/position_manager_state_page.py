@@ -1009,29 +1009,6 @@ class Plot(object):
         terrain = self.terrain_map.get_terrain(x, y)
         return terrain
 
-class ConsolidatedPlot(Plot):
-    def __init__(self, room, plot_x, plot_y, plot_size_x, plot_size_y):
-        super().__init__(room, plot_x, plot_y, plot_size_x, plot_size_y)
-        self.background_csv_file = "assets/rooms/" + str(self.room) + "/" + self.room + "_" + str(plot_x) + "_" + str(plot_y) + "_" + "Background.csv"
-        self.elevation_csv_file = "assets/rooms/" + str(self.room) + "/" + self.room + "_" + str(plot_x) + "_" + str(plot_y) + "_" + "Elevation.csv"
-        self.background_map = [TileMap(self.background_csv_file).return_map(), TileMap(self.background_csv_file).return_map_2(), TileMap(self.background_csv_file).return_map_3(), TileMap(self.background_csv_file).return_map_4()]
-        self.make_elevation_map()
-
-
-class Consolidated(Room):
-    def __init__(self, room_name, x_size, y_size, total_plots_x, total_plots_y):
-        super().__init__(room_name, x_size, y_size)
-        self.total_plots_x = total_plots_x
-        self.total_plots_y = total_plots_y
-        self.initiate_room()
-
-    def add_all_plots(self):
-        for x in range(self.total_plots_x):
-            x += 1
-            for y in range(self.total_plots_y):
-                y += 1
-                self.add_room_plot(self.room_name + "_" + str(x) + "_" + str(y), ConsolidatedPlot(self.room_name, x, y, self.plot_size_x, self.plot_size_y))
-
 
 class SpecialPlot(object):
     def __init__(self, room, plot_x, plot_y, plot_size_x, plot_size_y):
@@ -1079,6 +1056,7 @@ class SpecialPlot(object):
     def get_terrain(self, x, y):
         terrain = self.terrain_map.get_terrain(x, y)
         return terrain
+
 
 class SpecialRoom(Room):
     def __init__(self, room_name, x_size, y_size, total_plots_x, total_plots_y):

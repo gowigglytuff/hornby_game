@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from definitions import Types, Mundane
 from input_manager_controller_page import InMenuKeyboardManager
 from menu_ghosts_data_page import StartMenuGhost, GameActionDialogueMenuGhost, SceneDialogueMenuGhost, ChatMenuGhost, SellItemMenuGhost, SellerMenuGhost, SellerOptionsMenuGhost, GiftGivingMenuGhost, ConversationOptionsMenuGhost, OutfitMenuGhost, GalleryMenuGhost, MapMenuGhost, WordsMenuGhost, GuideMenuGhost, SuppliesInventoryMenuGhost, NumberSelectionMenuGhost, StatMenuGhost, GameModeStatMenuGhost, AcquireMenuGhost, DeveloperMenuGhost, TreasureInventoryMenuGhost, DepositMenuGhost, \
-    KeyInventoryMenuGhost, BasketMenuGhost, PictureMenuGhost, CharacterAssemblyMenuGhost, SubMenuGhost, TextInputMenuGhost, RoomSelectMenuGhost, CharacterSpritesheetViewMenuGhost, SelectedFeatureViewMenuGhost
+    KeyInventoryMenuGhost, BasketMenuGhost, PictureMenuGhost, CharacterAssemblyMenuGhost, SubMenuGhost, TextInputMenuGhost, RoomSelectMenuGhost, CharacterSpritesheetViewMenuGhost, SelectedFeatureViewMenuGhost, ObjectivesCompleterList
 
 if TYPE_CHECKING:
     from game_controller import Controller, BuilderController
@@ -208,6 +208,9 @@ class BuilderMenuController(MenuController):
 
         elif menu_selection == "Toggle Names":
             self.controller.toggle_name_display_on()
+
+        elif menu_selection == "Objectives":
+            self.controller.menu_controller.set_menu(ObjectivesCompleterList.BASE, None)
 
         else:
             pass

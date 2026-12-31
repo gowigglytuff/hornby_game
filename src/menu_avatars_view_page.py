@@ -309,6 +309,81 @@ class ListMenuAvatar(BaseMenuAvatar):
         return final_menu_text
 
 
+class ScrollListMenuAvatar(BaseMenuAvatar):
+    NAME = "scroll_list_menu_avatar"
+
+    def __init__(self, gc, name, rows, align_x, align_y, has_header=False):
+        super().__init__(gc, name)
+
+        self.menu_display_details = {"default_width": 35, "default_height": self.calculate_list_length(rows), "align_x": align_x, "align_y": align_y, "coordinates": [0, 0]}
+        self.num_rows = rows
+        self.row_size = 15
+        self.row_spacing = 15
+        self.num_col = 1
+        self.col_spacing = 0
+        self.menu_list_starting_y = 15
+        self.has_header = has_header
+        if has_header:
+            self.menu_list_starting_y += 30
+        self.fill_out_menu_info()
+        self.cage_group_dict = {"items_group": ComponentCageGroup(self.gc, self, "items_group", self.num_col, 140, 0, self.num_rows, self.row_size, self.row_spacing, 25, self.menu_list_starting_y, [], "left"),
+                                "cursor_group": ComponentCageGroup(self.gc, self, "cursor_group", self.num_col, 10, 0, self.num_rows, self.row_size, self.row_spacing, 10, self.menu_list_starting_y, [], "left")}
+        if has_header:
+            self.cage_group_dict["header_group"] = ComponentCageGroup(self.gc, self, "header_group", 1, 140, 0, 1, 15, 0, "center", 15, [], "center")
+
+    def calculate_list_length(self, number_of_rows):
+        # Total menu height = ((number of rows * row height) + ((number of rows + 1) * space between rows)) / menu_segment_size
+        total_menu_height = (number_of_rows * 15) + ((number_of_rows + 1) * 15)
+        number_of_segments = total_menu_height/GameSettings.MENUSEGMENTSIZE
+        return number_of_segments
+
+    def get_menu_text_drawing_instructions(self, menu_info):
+        menu_info = menu_info
+
+        final_menu_text = []
+        for item in menu_info.menu_specific_details_dict.keys():
+            if item == "header_pass":
+                completed_group = self.take_passes_and_assign_to_group(menu_info.menu_specific_details_dict[item], item)
+                final_menu_text = final_menu_text + completed_group
+            else:
+                clipped_passes = self.clip_or_fluff_passes(menu_info.menu_specific_details_dict[item], menu_info.cursor_at, menu_info.blank_component_pass)
+                completed_group = self.take_passes_and_assign_to_group(clipped_passes, item)
+                final_menu_text = final_menu_text + completed_group
+
+        self.final_menu_text = final_menu_text
+
+        return final_menu_text
+
+    def take_passes_and_assign_to_group(self, pass_dict, image_pass_name):
+        image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
+
+        self.process_text_pass_list(pass_dict, image_pass_related_group_name)
+        complete_group = self.return_cage_group_images(image_pass_related_group_name)
+        return complete_group
+
+    def clip_or_fluff_passes(self, full_pass_list, cursor_at, blank_component_pass):
+        currently_displayed_item_passes = []
+        lenght_of_pass_list = len(full_pass_list)
+
+        shifts = cursor_at[1] + 1 - self.num_rows
+        if shifts < 0:
+            shifts = 0
+
+        if lenght_of_pass_list <= self.num_rows:
+            difference = self.num_rows - lenght_of_pass_list
+            for x in range(difference):
+                full_pass_list.append(blank_component_pass)
+            lenght_of_pass_list = len(full_pass_list)
+
+        if lenght_of_pass_list <= self.num_rows:
+            for item in range(lenght_of_pass_list):
+                currently_displayed_item_passes.append(full_pass_list[item])
+        else:
+            for item in range(self.num_rows):
+                currently_displayed_item_passes.append(full_pass_list[item + shifts])
+        return currently_displayed_item_passes
+
+
 class ClickListMenuAvatar(BaseMenuAvatar):
     NAME = "click_list_menu_avatar"
 
@@ -324,18 +399,17 @@ class ClickListMenuAvatar(BaseMenuAvatar):
 
         final_menu_text = []
         for item in menu_info.menu_specific_details_dict.keys():
-            completed_group = self.take_passes_and_assign_to_group(menu_info, item)
+            completed_group = self.take_passes_and_assign_to_group(menu_info.menu_specific_details_dict[item], item)
             final_menu_text = final_menu_text + completed_group
 
         self.final_menu_text = final_menu_text
 
         return final_menu_text
 
-    def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
+    def take_passes_and_assign_to_group(self, pass_dict, image_pass_name):
         image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
-        image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
 
-        self.process_text_pass_list(image_pass, image_pass_related_group_name)
+        self.process_text_pass_list(pass_dict, image_pass_related_group_name)
         complete_group = self.return_cage_group_images(image_pass_related_group_name)
         return complete_group
 
@@ -356,17 +430,17 @@ class CheckClickListMenuAvatar(BaseMenuAvatar):
 
         final_menu_text = []
         for item in menu_info.menu_specific_details_dict.keys():
-            completed_group = self.take_passes_and_assign_to_group(menu_info, item)
+            completed_group = self.take_passes_and_assign_to_group(menu_info.menu_specific_details_dict[item], item)
             final_menu_text = final_menu_text + completed_group
 
         self.final_menu_text = final_menu_text
 
         return final_menu_text
 
-    def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
+    def take_passes_and_assign_to_group(self, pass_dict, image_pass_name):
         image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
-        image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
-        self.process_text_pass_list(image_pass, image_pass_related_group_name)
+
+        self.process_text_pass_list(pass_dict, image_pass_related_group_name)
         complete_group = self.return_cage_group_images(image_pass_related_group_name)
         return complete_group
 
@@ -421,17 +495,17 @@ class ChattingMenuAvatar(BaseMenuAvatar):
 
         final_menu_text = []
         for item in menu_info.menu_specific_details_dict.keys():
-            completed_group = self.take_passes_and_assign_to_group(menu_info, item)
+            completed_group = self.take_passes_and_assign_to_group(menu_info.menu_specific_details_dict[item], item)
             final_menu_text = final_menu_text + completed_group
 
         self.final_menu_text = final_menu_text
 
         return final_menu_text
 
-    def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
+    def take_passes_and_assign_to_group(self, pass_dict, image_pass_name):
         image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
-        image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
-        self.process_text_pass_list(image_pass, image_pass_related_group_name)
+
+        self.process_text_pass_list(pass_dict, image_pass_related_group_name)
         complete_group = self.return_cage_group_images(image_pass_related_group_name)
         return complete_group
 
@@ -556,22 +630,7 @@ class CoupledListMenuAvatar(BaseMenuAvatar):
         self.symbol = "x"
         self.fill_out_menu_info()
 
-    def combine_item_with_detail(self, item, detail, spaces_available):
-        final_item = item
-        if detail == "0":
-            final_item = item
-        else:
-            available_spaces = spaces_available
-            item_word_length = len(item)
-            quantity_word_length = len(detail)
-            total_length = item_word_length + quantity_word_length
 
-            number_of_spaces = available_spaces - total_length
-            spaces_str = ""
-            for x in range(number_of_spaces):
-                spaces_str = spaces_str + " "
-            final_item = item + spaces_str + self.symbol + detail
-        return final_item
 
     def get_menu_text_drawing_instructions(self, menu_info):
         menu_info = menu_info
@@ -907,17 +966,17 @@ class NumberSelectionMenuAvatar(SubMenuAvatar):
 
         final_menu_text = []
         for item in menu_info.menu_specific_details_dict.keys():
-            completed_group = self.take_passes_and_assign_to_group(menu_info, item)
+            completed_group = self.take_passes_and_assign_to_group(menu_info.menu_specific_details_dict[item], item)
             final_menu_text = final_menu_text + completed_group
 
         self.final_menu_text = final_menu_text
 
         return final_menu_text
 
-    def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
+    def take_passes_and_assign_to_group(self, pass_dict, image_pass_name):
         image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
-        image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
-        self.process_text_pass_list(image_pass, image_pass_related_group_name)
+
+        self.process_text_pass_list(pass_dict, image_pass_related_group_name)
         complete_group = self.return_cage_group_images(image_pass_related_group_name)
         return complete_group
 
@@ -948,17 +1007,17 @@ class TextInputMenuAvatar(SubMenuAvatar):
 
         final_menu_text = []
         for item in menu_info.menu_specific_details_dict.keys():
-            completed_group = self.take_passes_and_assign_to_group(menu_info, item)
+            completed_group = self.take_passes_and_assign_to_group(menu_info.menu_specific_details_dict[item], item)
             final_menu_text = final_menu_text + completed_group
 
         self.final_menu_text = final_menu_text
 
         return final_menu_text
 
-    def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
+    def take_passes_and_assign_to_group(self, pass_dict, image_pass_name):
         image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
-        image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
-        self.process_text_pass_list(image_pass, image_pass_related_group_name)
+
+        self.process_text_pass_list(pass_dict, image_pass_related_group_name)
         complete_group = self.return_cage_group_images(image_pass_related_group_name)
         return complete_group
 
@@ -988,17 +1047,17 @@ class ImageMenuAvatar(BaseMenuAvatar):
 
         final_menu_text = []
         for item in menu_info.menu_specific_details_dict.keys():
-            completed_group = self.take_passes_and_assign_to_group(menu_info, item)
+            completed_group = self.take_passes_and_assign_to_group(menu_info.menu_specific_details_dict[item], item)
             final_menu_text = final_menu_text + completed_group
 
         self.final_menu_text = final_menu_text
 
         return final_menu_text
 
-    def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
+    def take_passes_and_assign_to_group(self, pass_dict, image_pass_name):
         image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
-        image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
-        self.process_text_pass_list(image_pass, image_pass_related_group_name)
+
+        self.process_text_pass_list(pass_dict, image_pass_related_group_name)
         complete_group = self.return_cage_group_images(image_pass_related_group_name)
         return complete_group
 
@@ -1031,17 +1090,17 @@ class CharacterAssemblyMenuAvatar(BaseMenuAvatar):
 
         final_menu_text = []
         for item in menu_info.menu_specific_details_dict.keys():
-            completed_group = self.take_passes_and_assign_to_group(menu_info, item)
+            completed_group = self.take_passes_and_assign_to_group(menu_info.menu_specific_details_dict[item], item)
             final_menu_text = final_menu_text + completed_group
 
         self.final_menu_text = final_menu_text
 
         return final_menu_text
 
-    def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
+    def take_passes_and_assign_to_group(self, pass_dict, image_pass_name):
         image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
-        image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
-        self.process_text_pass_list(image_pass, image_pass_related_group_name)
+
+        self.process_text_pass_list(pass_dict, image_pass_related_group_name)
         complete_group = self.return_cage_group_images(image_pass_related_group_name)
         return complete_group
 
@@ -1103,17 +1162,17 @@ class CharacterSpritesheetViewMenu(BaseMenuAvatar):
 
         final_menu_text = []
         for item in menu_info.menu_specific_details_dict.keys():
-            completed_group = self.take_passes_and_assign_to_group(menu_info, item)
+            completed_group = self.take_passes_and_assign_to_group(menu_info.menu_specific_details_dict[item], item)
             final_menu_text = final_menu_text + completed_group
 
         self.final_menu_text = final_menu_text
 
         return final_menu_text
 
-    def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
+    def take_passes_and_assign_to_group(self, pass_dict, image_pass_name):
         image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
-        image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
-        self.process_text_pass_list(image_pass, image_pass_related_group_name)
+
+        self.process_text_pass_list(pass_dict, image_pass_related_group_name)
         complete_group = self.return_cage_group_images(image_pass_related_group_name)
         return complete_group
 
@@ -1134,17 +1193,17 @@ class SelectedFeatureViewMenuAvatar(BaseMenuAvatar):
 
         final_menu_text = []
         for item in menu_info.menu_specific_details_dict.keys():
-            completed_group = self.take_passes_and_assign_to_group(menu_info, item)
+            completed_group = self.take_passes_and_assign_to_group(menu_info.menu_specific_details_dict[item], item)
             final_menu_text = final_menu_text + completed_group
 
         self.final_menu_text = final_menu_text
 
         return final_menu_text
 
-    def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
+    def take_passes_and_assign_to_group(self, pass_dict, image_pass_name):
         image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
-        image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
-        self.process_text_pass_list(image_pass, image_pass_related_group_name)
+
+        self.process_text_pass_list(pass_dict, image_pass_related_group_name)
         complete_group = self.return_cage_group_images(image_pass_related_group_name)
         return complete_group
 
@@ -1167,17 +1226,17 @@ class SpritesheetChooserMenuAvatar(BaseMenuAvatar):
 
         final_menu_text = []
         for item in menu_info.menu_specific_details_dict.keys():
-            completed_group = self.take_passes_and_assign_to_group(menu_info, item)
+            completed_group = self.take_passes_and_assign_to_group(menu_info.menu_specific_details_dict[item], item)
             final_menu_text = final_menu_text + completed_group
 
         self.final_menu_text = final_menu_text
 
         return final_menu_text
 
-    def take_passes_and_assign_to_group(self, menu_info_dict, image_pass_name, ):
+    def take_passes_and_assign_to_group(self, pass_dict, image_pass_name):
         image_pass_related_group_name = Mundane.split_str_upto_first_underscore(image_pass_name) + "_group"
-        image_pass = menu_info_dict.menu_specific_details_dict[image_pass_name]
-        self.process_text_pass_list(image_pass, image_pass_related_group_name)
+
+        self.process_text_pass_list(pass_dict, image_pass_related_group_name)
         complete_group = self.return_cage_group_images(image_pass_related_group_name)
         return complete_group
 
@@ -1190,6 +1249,7 @@ class SpritesheetChooserMenuAvatar(BaseMenuAvatar):
         self.menu_display_details["align_y"] = master_menu_display_details["coordinates"][1]
         self.menu_display_details["coordinates"][0] = master_menu_display_details["coordinates"][0] - self.spritesheet_width - 5
         self.menu_display_details["coordinates"][1] = master_menu_display_details["coordinates"][1]
+
 
 class TextEntryBoxAvatar(object):
     def __init__(self, gv, name, x_image, y_image):
@@ -1262,7 +1322,7 @@ class ComponentCage(object):
 
 
 class ComponentCageGroup(object):
-    def __init__(self, gc, menu, group_name, column_count, column_size, column_spacing, row_count, row_size, row_spacing, starting_x, starting_y, text_list, align_in_cage_x, align_in_cage_y=None):
+    def __init__(self, gc, menu, group_name, column_count, column_size, column_spacing, row_count, row_size, row_spacing, starting_x, starting_y, text_list, align_in_cage_x, align_in_cage_y="center"):
         self.gc = gc
         self.total_height = None
         self.total_width = None

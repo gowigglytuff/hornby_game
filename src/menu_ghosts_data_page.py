@@ -10,7 +10,7 @@ import pygame
 from definitions import GameSettings, Types, Mundane, Modes
 from game_view import Outfit
 from menu_avatars_view_page import ListMenuAvatar, SuppliesMenuAvatar, KeyInventoryMenuAvatar, TreasuresInventoryMenuAvatar, GiftGivingMenuAvatar, AcquireMenuAvatar, SellerMenuAvatar, ChattingMenuAvatar, StatMenuAvatar, GameActionDialogueMenuAvatar, GuideMenuAvatar, GalleryMenuAvatar, NumberSelectionMenuAvatar, SubMenuAvatar, TextInputMenuAvatar, ImageMenuAvatar, BasketMenuAvatar, DeveloperMenuAvatar, CharacterAssemblyMenuAvatar, GameModeStatMenuAvatar, ClickListMenuAvatar, \
-    CharacterSpritesheetViewMenu, CheckClickListMenuAvatar, ObjectiveBuilderListMenuAvatar, SelectedFeatureViewMenuAvatar, SpritesheetChooserMenuAvatar
+    CharacterSpritesheetViewMenu, CheckClickListMenuAvatar, ObjectiveBuilderListMenuAvatar, SelectedFeatureViewMenuAvatar, SpritesheetChooserMenuAvatar, ScrollListMenuAvatar
 from spritesheet import Spritesheet
 from text_input import get_input
 
@@ -22,6 +22,7 @@ class MenuInformation(object):
         self.cursor_image = cursor_image
         self.cursor_at = cursor_at
         self.menu_specific_details_dict = menu_specific_details_dict
+        self.blank_component_pass = ComponentPass(" ", None)
 
 
 class MenuGhost(object):
@@ -268,12 +269,14 @@ class GameModeStatMenuGhost(StatMenuGhost):
 class StartMenuGhost(MenuGhost):
     BASE = "start_menu"
     NAME = BASE + "_ghost"
-    AVATAR = ListMenuAvatar
+    ROWS = 10
+    AVATAR = partial(ScrollListMenuAvatar, rows=ROWS, align_x="right", align_y="center")
 
     def __init__(self, gc):
         super().__init__(gc)
         self.menu_header = None
         self.menu_item_list = ["Bag", "Outfits", "Map", "Gallery", "Guide", "Speak", "Save", "Options", "Vibes"]
+        # self.menu_item_list = ["Bag", "Outfits", "Map", "Gallery"]
         self.menu_item_list.append("Exit")
         self.menu_images_list = []
         self.cursor = "-"
@@ -284,6 +287,26 @@ class StartMenuGhost(MenuGhost):
         if choice is not None:
             menu_selection = choice
         self.gc.menu_controller.start_menu_selection(menu_selection)
+
+    def generate_menu_information_package(self):
+        cursor_at = self.cursor_at
+        cursor_image = self.cursor
+        text_display_list = []
+
+        # setting up parts selection list
+        item_pass_list = []
+
+
+        for menu_item in self.menu_item_list:
+            item_pass = ComponentPass(menu_item, None)
+            item_pass_list.append(item_pass)
+
+        menu_specific = {"items_passes": item_pass_list,
+                         "cursor_passes": self.create_cursor_pass(False, self.cursor, self.cursor_at[1], len(self.menu_item_list))}
+
+        menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
+        return menu_information
 
 
 class DeveloperMenuGhost(MenuGhost):
@@ -386,19 +409,18 @@ class WordsMenuGhost(MenuGhost):
 class InventoryMenuGhost(MenuGhost):
     BASE = "inventory_menu"
     NAME = BASE + "_ghost"
+    ROWS = 10
+    AVATAR = partial(ScrollListMenuAvatar, rows=ROWS, align_x="right", align_y="center")
 
     def __init__(self, gc):
         super().__init__(gc)
-        self.menu_header = None
         self.menu_item_list = []
         self.menu_header = "<   ITEMS   >"
         self.menu_images_list = []
         self.cursor = "-"
         self.shifts = 0
-        self.max_displayed_items = 14
-        self.currently_displayed_items = []
         self.prepare_menu_for_display(None)
-        self.update_currently_displayed()
+        # self.update_currently_displayed()
         self.action_doing = None
 
     def reset_elements(self):
@@ -406,9 +428,9 @@ class InventoryMenuGhost(MenuGhost):
         self.action_doing = None
         self.shifts = 0
 
-    def get_current_menu_item(self):
-        menu_selection = self.menu_item_list[self.cursor_at[1]+self.shifts]
-        return menu_selection
+    # def get_current_menu_item(self):
+    #     menu_selection = self.menu_item_list[self.cursor_at[1]+self.shifts]
+    #     return menu_selection
 
     def cursor_down(self):
         if self.size > 1:
@@ -437,24 +459,6 @@ class InventoryMenuGhost(MenuGhost):
                 keys_list.append(item)
             self.menu_item_list = keys_list
             self.menu_item_list.append("Exit")
-            self.update_currently_displayed()
-
-    def get_menu_items_to_display(self):
-        displayable_item_list = []
-
-        for item in self.menu_item_list:
-            displayable_item_list.append(item)
-
-        return displayable_item_list
-
-    def update_currently_displayed(self):
-        self.currently_displayed_items = []
-        if self.size <= self.max_displayed_items:
-            for item in range(self.size):
-                self.currently_displayed_items.append(self.menu_item_list[item + self.shifts])
-        else:
-            for item in range(self.max_displayed_items):
-                self.currently_displayed_items.append(self.menu_item_list[item + self.shifts])
 
     def choose_option(self):
         chosen_item_name = self.get_current_menu_item()
@@ -468,16 +472,41 @@ class InventoryMenuGhost(MenuGhost):
         chosen_item_name = self.get_current_menu_item()
         self.gc.menu_controller.inventory_menu_selection(self, sub_menu_selection, chosen_item_name)
 
+    def generate_menu_information_package(self):
+        cursor_at = self.cursor_at
+        cursor_image = self.cursor
+        text_display_list = []
+
+        # setting up parts selection list
+        item_pass_list = []
+
+
+        for menu_item in self.menu_item_list:
+            item_pass = ComponentPass(menu_item, None)
+            item_pass_list.append(item_pass)
+
+        menu_specific = {"items_passes": item_pass_list,
+                         "cursor_passes": self.create_cursor_pass(False, self.cursor, self.cursor_at[1], len(self.menu_item_list))}
+
+        if self.menu_header:
+            menu_specific["header_pass"] = [ComponentPass(self.menu_header, None)]
+
+        menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
+        self.menu_information = menu_information
+        return menu_information
+
 
 class SuppliesInventoryMenuGhost(InventoryMenuGhost):
     BASE = "supplies_inventory_menu"
     NAME = BASE + "_ghost"
-    AVATAR = SuppliesMenuAvatar
+    ROWS = 10
+    AVATAR = partial(ScrollListMenuAvatar, rows=ROWS, align_x="right", align_y="center", has_header=True)
 
     def __init__(self, gc):
         super().__init__(gc)
-        self.menu_header = None
+        self.symbol = "x"
         self.menu_item_list = []
+        self.display_menu_items_list = []
         self.menu_header = "<  SUPPLIES  >"
         self.menu_images_list = []
         self.cursor = "-"
@@ -487,34 +516,59 @@ class SuppliesInventoryMenuGhost(InventoryMenuGhost):
         self.prepare_menu_for_display(None)
         self.update_currently_displayed()
 
+    def prepare_menu_for_display(self, details):
+        items_list = []
+        display_item_list = []
+        current_inventory = self.gc.gs.get_inventory_items(self.BASE)
+        if current_inventory:
+            for item in current_inventory:
+                quantity = self.gc.gs.get_item_quantity(item)
+                combined_item = self.combine_item_with_detail(item, str(quantity), 13)
+                items_list.append(item)
+                display_item_list.append(combined_item)
+            self.menu_item_list = items_list
+            self.display_menu_items_list = display_item_list
+            self.display_menu_items_list.append("Exit")
+            self.menu_item_list.append("Exit")
+
     def generate_menu_information_package(self):
-        source = self.get_menu_items_to_display().copy()
         cursor_at = self.cursor_at
         cursor_image = self.cursor
-        text_display_list = source
+        text_display_list = []
 
-        menu_specific = {"header": self.menu_header,
-                        "text_display_list": source,
-                        "cursor_image": cursor_image,
-                        "cursor_at": cursor_at}
+        # setting up parts selection list
+        item_pass_list = []
+
+        for menu_item in self.display_menu_items_list:
+            item_pass = ComponentPass(menu_item, None)
+            item_pass_list.append(item_pass)
+
+        menu_specific = {"items_passes": item_pass_list,
+                         "cursor_passes": self.create_cursor_pass(False, self.cursor, self.cursor_at[1], len(self.menu_item_list))}
+
+        if self.menu_header:
+            menu_specific["header_pass"] = [ComponentPass(self.menu_header, None)]
 
         menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
         self.menu_information = menu_information
         return menu_information
 
-    def get_menu_items_to_display(self):
-        displayable_item_list = []
+    def combine_item_with_detail(self, item, detail, spaces_available):
+        final_item = item
+        if detail == "0":
+            final_item = item
+        else:
+            available_spaces = spaces_available
+            item_word_length = len(item)
+            quantity_word_length = len(detail)
+            total_length = item_word_length + quantity_word_length
 
-        for item in self.menu_item_list:
-            if item == "Exit":
-                displayable_item_list.append((item, "0"))
-
-            else:
-                quantity = str(self.gc.gs.get_item_quantity(item))
-                displayable_item_list.append((item, quantity))
-
-        return displayable_item_list
-
+            number_of_spaces = available_spaces - total_length
+            spaces_str = ""
+            for x in range(number_of_spaces):
+                spaces_str = spaces_str + " "
+            final_item = item + spaces_str + self.symbol + detail
+        return final_item
 
 class GiftGivingMenuGhost(InventoryMenuGhost):
     BASE = "gift_giving_menu"
@@ -725,11 +779,11 @@ class DepositMenuGhost(SuppliesInventoryMenuGhost):
 class KeyInventoryMenuGhost(InventoryMenuGhost):
     BASE = "key_inventory_menu"
     NAME = BASE + "_ghost"
-    AVATAR = KeyInventoryMenuAvatar
+    ROWS = 10
+    AVATAR = partial(ScrollListMenuAvatar, rows=ROWS, align_x="right", align_y="center", has_header=True)
 
     def __init__(self, gc):
         super().__init__(gc)
-        self.menu_header = None
         self.menu_item_list = []
         self.menu_header = "<  KEYITEMS  >"
         self.menu_images_list = []
@@ -774,18 +828,15 @@ class KeyInventoryMenuGhost(InventoryMenuGhost):
 class TreasureInventoryMenuGhost(InventoryMenuGhost):
     BASE = "treasure_inventory_menu"
     NAME = BASE + "_ghost"
-    AVATAR = TreasuresInventoryMenuAvatar
+    ROWS = 10
+    AVATAR = partial(ScrollListMenuAvatar, rows=ROWS, align_x="right", align_y="center", has_header=True)
 
     def __init__(self, gc):
         super().__init__(gc)
-        self.menu_header = None
         self.menu_item_list = []
         self.menu_header = "<  TREASURE  >"
         self.menu_images_list = []
         self.cursor = "-"
-        self.shifts = 0
-        self.max_displayed_items = 14
-        self.currently_displayed_items = []
         self.prepare_menu_for_display(None)
         self.update_currently_displayed()
 
@@ -1018,28 +1069,9 @@ class SellerOptionsMenuGhost(MenuGhost):
         self.menu_information = menu_information
         return menu_information
 
-    # def generate_menu_information_package(self):
-    #     source = self.get_menu_items_to_display().copy()
-    #     cursor_at = self.cursor_at
-    #     cursor_image = self.cursor
-    #     text_display_list = []
-    #
-    #     for item in range(len(source)):
-    #         text_display_list.append(source[item])
-    #
-    #     menu_specific = {"friendship_level": self.friendship,
-    #                      "face_image": self.face_image,
-    #                      "speaker_name": self.talking_to,
-    #                      "actor_type": self.actor_type}
-    #
-    #     menu_information = MenuInformation(self.menu_header, text_display_list, cursor_image, cursor_at, menu_specific)
-    #     self.menu_information = menu_information
-    #     return menu_information
-
     def do_option(self):
         menu_selection = self.get_current_menu_item()
         self.gc.menu_controller.seller_options_menu_selection(menu_selection)
-
 
     def reset_elements(self):
         speaker_ghost = self.gc.gs.get_feature_ghost(self.speaker_unique_name)
@@ -2997,12 +3029,12 @@ class RoomSelectMenuGhost(MenuGhost):
 class BuilderFunctionsMenuGhost(MenuGhost):
     BASE = "builder_functions_menu"
     NAME = BASE + "_ghost"
-    AVATAR = partial(ClickListMenuAvatar, columns=1, rows=5)
+    AVATAR = partial(ClickListMenuAvatar, columns=1, rows=6)
 
     def __init__(self, gc):
         super().__init__(gc)
         self.menu_header = None
-        self.menu_item_list = ["Design Sprite", "View Sprites", "Change Map", "Toggle Display", "Toggle Names"]
+        self.menu_item_list = ["Design Sprite", "View Sprites", "Change Map", "Toggle Display", "Toggle Names", "Objectives"]
         self.setup_buttons_list()
         self.menu_images_list = []
         self.cursor = "-"
